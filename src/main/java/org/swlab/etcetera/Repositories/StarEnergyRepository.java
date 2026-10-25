@@ -1,5 +1,6 @@
 package org.swlab.etcetera.Repositories;
 
+import com.binggre.mmodungeon.objects.enums.RaidDifficulty;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.ReplaceOptions;
 import org.bson.Document;
@@ -24,17 +25,18 @@ public class StarEnergyRepository {
     public record RaidEnergy(int dungeonId, String name, int amount) {
     }
 
-    // 클리어 시 지급 총량(파티원 분배 전). MMODungeon 던전 ID 기준, 표시 순서 그대로.
+    // 기준 지급량(파티원 분배 전, 난이도 배율 적용 전). 보스 장비 분해량도 이 값 기준.
+    // MMODungeon 던전 ID 기준, 표시 순서 그대로.
     public static final List<RaidEnergy> RAIDS = List.of(
             new RaidEnergy(109, "카날로아", 30),
-            new RaidEnergy(110, "레이븐", 50),
-            new RaidEnergy(111, "레기온의 군단장들", 80),
-            new RaidEnergy(112, "바실리스크", 125),
-            new RaidEnergy(113, "레기온", 200),
-            new RaidEnergy(114, "익스트림 카날로아", 300),
-            new RaidEnergy(115, "크로나크", 400),
-            new RaidEnergy(116, "KRM-EX", 600),
-            new RaidEnergy(117, "아르카디엘", 850)
+            new RaidEnergy(110, "레이븐", 40),
+            new RaidEnergy(111, "레기온의 군단장들", 70),
+            new RaidEnergy(112, "바실리스크", 110),
+            new RaidEnergy(113, "레기온", 180),
+            new RaidEnergy(114, "익스트림 카날로아", 270),
+            new RaidEnergy(115, "크로나크", 360),
+            new RaidEnergy(116, "KRM-EX", 540),
+            new RaidEnergy(117, "아르카디엘", 770)
     );
     // 접속 시 비동기 로드되는 조회 전용 스냅샷. 누적/차감은 DB 기준으로 즉시 기록한다.
     public ConcurrentHashMap<String, Integer> playerAmountCache = new ConcurrentHashMap<>();
@@ -65,12 +67,27 @@ public class StarEnergyRepository {
         return !LocalDate.now().isBefore(START_DATE);
     }
 
+    // 난이도별 지급 배율(%). RAIDS 수치가 기준(100%)이며 이지는 미지급.
+    // 난이도 설정이 없는 레이드는 MMODungeon 에서 항상 NORMAL 로 온다.
+    public static int getDifficultyPercent(RaidDifficulty difficulty) {
+        return switch (difficulty) {
+            case EASY -> 0;
+            case NORMAL -> 80;
+            case HARD -> 130;
+        };
+    }
+
+    // 난이도 배율 적용 후 클리어 시 지급 총량(파티원 분배 전). 10 단위로 내림한다.
+    public int getRaidAmount(int dungeonId, RaidDifficulty difficulty) {
+        return getRaidAmount(dungeonId) * getDifficultyPercent(difficulty) / 100 / 10 * 10;
+    }
+
     // 파티원 1인당 지급량. 나머지는 버린다.
-    public int getShareAmount(int dungeonId, int partySize) {
+    public int getShareAmount(int dungeonId, RaidDifficulty difficulty, int partySize) {
         if (partySize <= 0) {
             return 0;
         }
-        return getRaidAmount(dungeonId) / partySize;
+        return getRaidAmount(dungeonId, difficulty) / partySize;
     }
 
     public void loadUserData(Player player) {

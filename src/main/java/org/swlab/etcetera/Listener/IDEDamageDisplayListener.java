@@ -9,10 +9,10 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.swlab.etcetera.EtCetera;
 import org.swlab.etcetera.Repositories.UserSettingRepository;
-import org.swlab.etcetera.Training.listeners.CombatListener;
 import org.swlab.etcetera.Training.objects.TrainingController;
 import org.swlab.idedamagesystem.api.IDEDamageDebug;
 import org.swlab.idedamagesystem.api.IDEDamageEvent;
+import org.swlab.idedamagesystem.api.IDEDamageWeapon;
 
 import java.math.BigDecimal;
 
@@ -32,8 +32,8 @@ public class IDEDamageDisplayListener implements Listener {
         // 훈련장 누적 데미지는 표기값과 동일한 이 최종 데미지를 그대로 사용한다
         TrainingController trainingController = TrainingController.get(attacker);
         if (trainingController != null) {
-            CombatListener.SourceItem source = CombatListener.sourceOf(e.getAttack().getAttacker(), e.getAttack().getDamage());
-            trainingController.addDamage(fixedDamage, source.name(), source.itemId());
+            IDEDamageWeapon weapon = e.getWeapon();
+            trainingController.addDamage(fixedDamage, weapon.name(), weapon.itemId());
         }
 
         IDEDamageDebug.log("§d[표기] §7" + attacker.getName() + " -> " + victim.getName() + " " + (long) fixedDamage

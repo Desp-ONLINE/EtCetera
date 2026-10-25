@@ -2,7 +2,9 @@ package org.swlab.etcetera.Convinience;
 
 import com.binggre.binggreapi.utils.ColorManager;
 import com.binggre.binggreapi.utils.EconomyManager;
+import com.binggre.mmodungeon.objects.enums.RaidDifficulty;
 import net.Indyuce.mmoitems.MMOItems;
+import net.Indyuce.mmoitems.api.Type;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -26,13 +28,17 @@ import java.util.Map;
  * MAIN      : 보유량 / 비용 표시, 무작위 교환 버튼, 초월석 3종(클릭 시 골드 추가 소모로 선택 교환), 레이드별 획득량 버튼
  * RAID_LIST : 레이드별 별의 기운 지급량 + 파티 인원별 1인당 획득량
  * CONFIRM   : 교환 최종 확인
+ * CORE_CONFIRM : 흑성핵 제작 최종 확인
+ * DISMANTLE : 보스 장비 분해 (레이드 별의 기운의 DISMANTLE_PERCENT% 지급)
  */
 public class StarEnergyGui implements InventoryHolder {
 
     public enum Stage {
         MAIN,
         RAID_LIST,
-        CONFIRM
+        CONFIRM,
+        CORE_CONFIRM,
+        DISMANTLE
     }
 
     // ===== 교환 설정 =====
@@ -45,6 +51,29 @@ public class StarEnergyGui implements InventoryHolder {
     public static final List<String> STONE_IDS = Arrays.asList("기타_청초월석", "기타_자초월석", "기타_흑초월석");
     // 무작위 교환 확률 (만분율, 합 10000)
     public static final int[] STONE_WEIGHTS = {3333, 3333, 3334};
+
+    // ===== 흑성핵 제작 설정 =====
+    public static final int CORE_ENERGY_COST = 500;
+    public static final String PULSAR_TYPE = "MISCELLANEOUS";
+    public static final String PULSAR_ID = "기타_녹터너스펄서";
+    public static final int PULSAR_COST = 2;
+    // 흑성핵 기본 타입. 해당 타입에 없으면 전체 MMOItems 타입에서 ID로 찾는다 (coreType())
+    public static final String CORE_TYPE = "MISCELLANEOUS";
+    public static final String CORE_ID = "기타_흑성핵";
+
+    // ===== 보스 장비 분해 설정 =====
+    public static final String DISMANTLE_TYPE = "MISCELLANEOUS";
+    public static final int DISMANTLE_PERCENT = 30;
+    public record Dismantle(int dungeonId, String itemId) {
+    }
+    // 분해 가능한 보스 장비. 지급량은 StarEnergyRepository.RAIDS 의 레이드 지급량 기준.
+    public static final List<Dismantle> DISMANTLES = List.of(
+            new Dismantle(109, "퀘스트_카날로아"),
+            new Dismantle(110, "퀘스트_레이븐"),
+            new Dismantle(111, "퀘스트_군단장들"),
+            new Dismantle(112, "퀘스트_바실리스크"),
+            new Dismantle(113, "퀘스트_레기온")
+    );
 
     // ===== 색상 =====
     public static final String STAR = "#9ADCFF";
@@ -59,10 +88,16 @@ public class StarEnergyGui implements InventoryHolder {
     public static final int SLOT_COST_ENERGY = 11;
     public static final int SLOT_COST_CATALYST = 13;
     public static final int SLOT_COST_GOLD = 15;
-    public static final int[] SLOT_STONES = {29, 31, 33};
+    public static final int[] SLOT_STONES = {28, 30, 32};
     public static final int SLOT_RANDOM = 22;
     public static final int SLOT_RAID_LIST = 39;
+    public static final int SLOT_CORE = 34;
     public static final int SLOT_GUIDE = 41;
+    public static final int SLOT_DISMANTLE = 43;
+
+    // ===== DISMANTLE 슬롯 =====
+    public static final int[] SLOT_DISMANTLES = {11, 12, 13, 14, 15};
+    public static final int SLOT_DISMANTLE_BACK = 22;
 
     // ===== RAID_LIST / CONFIRM 슬롯 =====
     public static final int RAIDS_PER_PAGE = 36;
@@ -81,6 +116,7 @@ public class StarEnergyGui implements InventoryHolder {
     private final String selectedStone;
     private final Player viewer;
     private final Map<Integer, String> slotToStone = new HashMap<>();
+    private final Map<Integer, Dismantle> slotToDismantle = new HashMap<>();
     private Inventory inventory;
 
     private StarEnergyGui(Player viewer, Stage stage, int page, String selectedStone) {
@@ -102,6 +138,14 @@ public class StarEnergyGui implements InventoryHolder {
         player.openInventory(new StarEnergyGui(player, Stage.CONFIRM, 0, selectedStone).getInventory());
     }
 
+    public static void openCoreConfirm(Player player) {
+        player.openInventory(new StarEnergyGui(player, Stage.CORE_CONFIRM, 0, null).getInventory());
+    }
+
+    public static void openDismantle(Player player) {
+        player.openInventory(new StarEnergyGui(player, Stage.DISMANTLE, 0, null).getInventory());
+    }
+
     public Stage getStage() {
         return stage;
     }
@@ -118,6 +162,15 @@ public class StarEnergyGui implements InventoryHolder {
         return slotToStone.get(slot);
     }
 
+    public Dismantle getDismantle(int slot) {
+        return slotToDismantle.get(slot);
+    }
+
+    // 보스 장비 1개 분해 시 지급량 (나머지 버림)
+    public static int dismantleAmount(Dismantle dismantle) {
+        return StarEnergyRepository.getInstance().getRaidAmount(dismantle.dungeonId()) * DISMANTLE_PERCENT / 100;
+    }
+
     public static int getMaxPage() {
         int size = StarEnergyRepository.RAIDS.size();
         return Math.max(0, (size - 1) / RAIDS_PER_PAGE);
@@ -131,6 +184,8 @@ public class StarEnergyGui implements InventoryHolder {
         switch (stage) {
             case RAID_LIST -> buildRaidList();
             case CONFIRM -> buildConfirm();
+            case CORE_CONFIRM -> buildCoreConfirm();
+            case DISMANTLE -> buildDismantle();
             default -> buildMain();
         }
         return inventory;
@@ -141,7 +196,7 @@ public class StarEnergyGui implements InventoryHolder {
     private void buildMain() {
         inventory = Bukkit.createInventory(this, 45, ColorManager.format(STAR_DEEP + "별의 기운 §7» §f초월석 교환"));
         fill(Material.BLACK_STAINED_GLASS_PANE);
-        for (int slot : new int[]{0, 1, 2, 3, 5, 6, 7, 8, 36, 37, 38, 40, 42, 43, 44}) {
+        for (int slot : new int[]{0, 1, 2, 3, 5, 6, 7, 8, 36, 37, 38, 40, 42, 44}) {
             inventory.setItem(slot, filler(Material.LIGHT_BLUE_STAINED_GLASS_PANE));
         }
 
@@ -225,6 +280,35 @@ public class StarEnergyGui implements InventoryHolder {
                 STAR + "클릭하여 확인할 수 있습니다."));
 
         inventory.setItem(SLOT_GUIDE, simple(Material.KNOWLEDGE_BOOK, GOLD + "별의 기운은 어떻게 얻나요?", false, guideLore()));
+
+        inventory.setItem(SLOT_DISMANTLE, simple(Material.GRINDSTONE, STAR + "보스 장비 분해", false,
+                "",
+                SOFT + "레이드 보스 장비를 분해해",
+                SOFT + "해당 레이드 별의 기운의 " + STAR + DISMANTLE_PERCENT + "%" + SOFT + "를 얻습니다.",
+                "",
+                STAR + "클릭하여 분해 화면을 열 수 있습니다."));
+
+        // 흑성핵 제작
+        ItemStack core = createCore();
+        int pulsarOwned = countMMOItem(viewer, PULSAR_TYPE, PULSAR_ID);
+        boolean coreEnergyEnough = owned != null && owned >= CORE_ENERGY_COST;
+        if (core == null) {
+            inventory.setItem(SLOT_CORE, simple(Material.BARRIER, RED + "흑성핵", false,
+                    "",
+                    RED + "아이템 정보를 불러오지 못했습니다.",
+                    SOFT + "관리자에게 문의해주세요. §7(" + CORE_ID + ")"));
+        } else {
+            core.setAmount(1);
+            appendLore(core,
+                    "",
+                    STAR_DEEP + "[ 흑성핵 제작 ]",
+                    "§f소모 재료",
+                    "  §7- " + STAR + "별의 기운 " + NUMBER.format(CORE_ENERGY_COST) + " " + check(coreEnergyEnough),
+                    "  §7- §f" + itemName(PULSAR_TYPE, PULSAR_ID) + " §f" + PULSAR_COST + "개 §7(보유 " + pulsarOwned + "개) " + check(pulsarOwned >= PULSAR_COST),
+                    "",
+                    STAR + "클릭하여 제작할 수 있습니다.");
+            inventory.setItem(SLOT_CORE, core);
+        }
     }
 
     public static String[] guideLore() {
@@ -236,6 +320,9 @@ public class StarEnergyGui implements InventoryHolder {
         }
         lines.addAll(Arrays.asList(
                 "§f레이드를 클리어하고 §e보상방에 입장§f하면 정해진 별의 기운을 받습니다.",
+                "",
+                GOLD + "난이도에 따라 획득량이 다릅니다.",
+                SOFT + "하드는 노멀보다 많이 받으며, 이지는 지급되지 않습니다.",
                 "",
                 GOLD + "파티원과 나누어 받습니다.",
                 SOFT + "보상방에 함께 입장한 §f파티원 수" + SOFT + "만큼 똑같이 나누어 지급됩니다.",
@@ -264,17 +351,22 @@ public class StarEnergyGui implements InventoryHolder {
         }
 
         List<StarEnergyRepository.RaidEnergy> raids = StarEnergyRepository.RAIDS;
+        StarEnergyRepository repository = StarEnergyRepository.getInstance();
         int start = page * RAIDS_PER_PAGE;
         for (int i = 0; i < RAIDS_PER_PAGE && start + i < raids.size(); i++) {
             StarEnergyRepository.RaidEnergy raid = raids.get(start + i);
-            int total = raid.amount();
+            int normal = repository.getRaidAmount(raid.dungeonId(), RaidDifficulty.NORMAL);
+            int hard = repository.getRaidAmount(raid.dungeonId(), RaidDifficulty.HARD);
             List<String> lore = new ArrayList<>();
             lore.add("");
-            lore.add("§f클리어 시 별의 기운 : " + STAR + NUMBER.format(total));
+            lore.add("§f클리어 시 별의 기운");
+            lore.add("  " + ColorManager.format(RaidDifficulty.NORMAL.getColor()) + "노멀 §7: " + STAR + NUMBER.format(normal));
+            lore.add("  " + ColorManager.format(RaidDifficulty.HARD.getColor()) + "하드 §7: " + STAR + NUMBER.format(hard));
+            lore.add("  " + ColorManager.format(RaidDifficulty.EASY.getColor()) + "이지 §7: " + RED + "미지급");
             lore.add("");
-            lore.add(GOLD + "파티 인원별 1인당 획득량");
+            lore.add(GOLD + "파티 인원별 1인당 획득량 §7(노멀 / 하드)");
             for (int size = 1; size <= 4; size++) {
-                lore.add("  §7" + size + "인 파티 : " + STAR + NUMBER.format(total / size));
+                lore.add("  §7" + size + "인 파티 : " + STAR + NUMBER.format(normal / size) + " §7/ " + STAR + NUMBER.format(hard / size));
             }
             lore.add("");
             lore.add(SOFT + "보상방에 함께 입장한 인원 수로 나누어 지급됩니다.");
@@ -330,6 +422,95 @@ public class StarEnergyGui implements InventoryHolder {
         confirmLore.add(GREEN + "클릭하여 교환할 수 있습니다.");
         inventory.setItem(SLOT_CONFIRM, simple(Material.LIME_STAINED_GLASS_PANE, GREEN + "교환하기", false, confirmLore.toArray(new String[0])));
         inventory.setItem(SLOT_CANCEL, simple(Material.RED_STAINED_GLASS_PANE, RED + "취소", false, "", SOFT + "클릭하여 이전 화면으로 돌아갈 수 있습니다."));
+    }
+
+    // ================= CORE_CONFIRM =================
+
+    private void buildCoreConfirm() {
+        inventory = Bukkit.createInventory(this, 27, ColorManager.format(STAR_DEEP + "별의 기운 §7» §f흑성핵 제작 확인"));
+        fill(Material.BLACK_STAINED_GLASS_PANE);
+
+        ItemStack preview = createCore();
+        if (preview != null) {
+            preview.setAmount(1);
+            inventory.setItem(SLOT_CONFIRM_PREVIEW, preview);
+        }
+
+        inventory.setItem(SLOT_CONFIRM, simple(Material.LIME_STAINED_GLASS_PANE, GREEN + "제작하기", false,
+                "",
+                "§f소모 재료",
+                "  §7- " + STAR + "별의 기운 " + NUMBER.format(CORE_ENERGY_COST),
+                "  §7- §f" + itemName(PULSAR_TYPE, PULSAR_ID) + " §f" + PULSAR_COST + "개",
+                "",
+                GREEN + "클릭하여 제작할 수 있습니다."));
+        inventory.setItem(SLOT_CANCEL, simple(Material.RED_STAINED_GLASS_PANE, RED + "취소", false, "", SOFT + "클릭하여 이전 화면으로 돌아갈 수 있습니다."));
+    }
+
+    // ================= DISMANTLE =================
+
+    private void buildDismantle() {
+        inventory = Bukkit.createInventory(this, 27, ColorManager.format(STAR_DEEP + "별의 기운 §7» §f보스 장비 분해"));
+        fill(Material.BLACK_STAINED_GLASS_PANE);
+
+        Integer owned = StarEnergyRepository.getInstance().getCachedAmount(viewer);
+        String ownedText = owned == null ? "§7불러오는 중..." : STAR + NUMBER.format(owned) + " §7/ " + NUMBER.format(StarEnergyRepository.MAX_AMOUNT);
+        inventory.setItem(SLOT_INFO, simple(Material.NETHER_STAR, STAR + "별의 기운", true,
+                "",
+                "§f보유량 : " + ownedText,
+                "",
+                RED + "최대 보유량을 넘는 만큼은 분해되지 않습니다."));
+
+        for (int i = 0; i < DISMANTLES.size() && i < SLOT_DISMANTLES.length; i++) {
+            Dismantle dismantle = DISMANTLES.get(i);
+            ItemStack item = MMOItems.plugin.getItem(DISMANTLE_TYPE, dismantle.itemId());
+            if (item == null) {
+                continue;
+            }
+            int have = countMMOItem(viewer, DISMANTLE_TYPE, dismantle.itemId());
+            item.setAmount(1);
+            appendLore(item,
+                    "",
+                    STAR_DEEP + "[ 보스 장비 분해 ]",
+                    "§f분해 시 : " + STAR + "별의 기운 " + NUMBER.format(dismantleAmount(dismantle)) + " §7(개당)",
+                    "§f보유 : " + (have > 0 ? GREEN : RED) + have + "개",
+                    "",
+                    STAR + "좌클릭 §7: §f1개 분해",
+                    STAR + "Shift + 좌클릭 §7: §f모두 분해");
+            inventory.setItem(SLOT_DISMANTLES[i], item);
+            slotToDismantle.put(SLOT_DISMANTLES[i], dismantle);
+        }
+
+        inventory.setItem(SLOT_DISMANTLE_BACK, simple(Material.OAK_DOOR, "§f돌아가기", false));
+    }
+
+    // ================= 흑성핵 아이템 =================
+
+    /**
+     * 흑성핵의 MMOItems 타입을 찾는다. 기본 타입(CORE_TYPE)에 없으면 전체 타입에서 CORE_ID를 검색한다.
+     * 어디에도 없으면 null.
+     */
+    public static String coreType() {
+        Type preferred = MMOItems.plugin.getTypes().get(CORE_TYPE);
+        if (preferred != null && MMOItems.plugin.getTemplates().hasTemplate(preferred, CORE_ID)) {
+            return CORE_TYPE;
+        }
+        for (Type type : MMOItems.plugin.getTypes().getAll()) {
+            if (MMOItems.plugin.getTemplates().hasTemplate(type, CORE_ID)) {
+                return type.getId();
+            }
+        }
+        return null;
+    }
+
+    /** MMOItems에 등록된 흑성핵 아이템 데이터를 그대로 생성한다. 없으면 null. */
+    public static ItemStack createCore() {
+        String type = coreType();
+        return type == null ? null : MMOItems.plugin.getItem(type, CORE_ID);
+    }
+
+    public static String coreName() {
+        String type = coreType();
+        return type == null ? CORE_ID : itemName(type, CORE_ID);
     }
 
     // ================= util =================

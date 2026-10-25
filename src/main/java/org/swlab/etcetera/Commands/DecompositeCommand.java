@@ -40,41 +40,48 @@ public class DecompositeCommand implements CommandExecutor {
                 Integer rareAmount = 0;
                 Integer epicAmount = 0;
                 Integer uniqueAmount = 0;
+                int coreAmount = 0;
 
                 for (@Nullable ItemStack storageContent : player.getInventory().getStorageContents()) {
                     if (MMOItems.getID(storageContent) == null) {
                         continue;
                     }
                     String id = MMOItems.getID(storageContent);
-                    if (!(id.startsWith("특수무기_") && id.endsWith("0"))) {
+                    // 특수무기 +0 본체 또는 특수무기 획득권(겹침 가능하므로 수량만큼 분해)
+                    if (id.startsWith("특수무기_") && id.endsWith("0")) {
+                        id = id.replace("특수무기_", "").replace("0", "");
+                    } else if (id.startsWith("기타_특수무기획득권_")) {
+                        id = id.replace("기타_특수무기획득권_", "");
+                    } else {
                         continue;
                     }
-                    id = id.replace("특수무기_", "").replace("0", "");
+                    int count = storageContent.getAmount();
 
-                    ItemStack item = MMOItems.plugin.getItem("MISCELLANEOUS", "기타_세계의핵");
                     if (commonItems.contains(id)) {
                         storageContent.setAmount(0);
-                        item.setAmount(5);
-                        items.add(item);
-                        commonAmount++;
+                        coreAmount += 5 * count;
+                        commonAmount += count;
                     } else if (rareItems.contains(id)) {
                         storageContent.setAmount(0);
-                        item.setAmount(7);
-                        items.add(item);
-                        rareAmount++;
+                        coreAmount += 7 * count;
+                        rareAmount += count;
                     } else if (epicItems.contains(id)) {
                         storageContent.setAmount(0);
-                        item.setAmount(10);
-                        items.add(item);
-                        epicAmount++;
+                        coreAmount += 10 * count;
+                        epicAmount += count;
                     } else if (uniqueItems.contains(id)) {
                         storageContent.setAmount(0);
-                        item.setAmount(15);
-                        items.add(item);
-                        uniqueAmount++;
+                        coreAmount += 15 * count;
+                        uniqueAmount += count;
                     }
+                }
 
-
+                while (coreAmount > 0) {
+                    ItemStack item = MMOItems.plugin.getItem("MISCELLANEOUS", "기타_세계의핵");
+                    int stack = Math.min(coreAmount, item.getMaxStackSize());
+                    item.setAmount(stack);
+                    items.add(item);
+                    coreAmount -= stack;
                 }
                 Mail mail = MMOMail.getInstance().getMailAPI().createMail("시스템", "일괄 분해 보상입니다.", 0, items);
                 MMOMail.getInstance().getMailAPI().sendMail(player.getName(), mail);
@@ -95,7 +102,7 @@ public class DecompositeCommand implements CommandExecutor {
 
     public void sendUsageMessage(Player player) {
         player.sendMessage("");
-        player.sendMessage("§7§o  /일괄분해 분해확인 - 내 인벤토리의 특수무기 +0 강화 (레전더리 미만) 등급의 무기들을 일괄 분해합니다.");
+        player.sendMessage("§7§o  /일괄분해 분해확인 - 내 인벤토리의 특수무기 +0 강화 (레전더리 미만) 등급의 무기들과 특수무기 획득권을 일괄 분해합니다.");
         player.sendMessage(ColorManager.format("§f  일반 등급 -> 세계의 핵 5개"));
         player.sendMessage(ColorManager.format("§f  #90FF78레어 등급 -> 세계의 핵 7개"));
         player.sendMessage(ColorManager.format("§f  #F0A9FF에픽 등급 -> 세계의 핵 10개"));

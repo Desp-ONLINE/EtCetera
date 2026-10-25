@@ -142,12 +142,9 @@ public class DungeonListener implements Listener {
         if (!StarEnergyRepository.isEarnable()) {
             return;
         }
-        // 이지 난이도는 별의 기운 미지급 (노멀 이상만)
-        if (!e.isNormalOrAbove()) {
-            return;
-        }
+        // 난이도별 배율 적용 (이지 0%, 노멀 80%, 하드 130%)
         List<PlayerDungeon> playerDungeons = new ArrayList<>(e.getPlayerDungeons());
-        int share = StarEnergyRepository.getInstance().getShareAmount(e.getDungeonRoom().getParent().getId(), playerDungeons.size());
+        int share = StarEnergyRepository.getInstance().getShareAmount(e.getDungeonRoom().getParent().getId(), e.getDifficulty(), playerDungeons.size());
         if (share <= 0) {
             return;
         }
@@ -166,7 +163,7 @@ public class DungeonListener implements Listener {
                     } else if (added < share) {
                         player.sendMessage("§b    [ 별의 기운 ]§f 별의 기운 §b" + added + "§f 획득 §7(최대 보유량 초과로 " + (share - added) + " 소멸) §f보유: §b" + total + "§f/" + StarEnergyRepository.MAX_AMOUNT);
                     } else {
-                        player.sendMessage("§b    [ 별의 기운 ]§f 별의 기운 §b" + added + "§f 획득 §7(" + playerDungeons.size() + "인 분배) §f보유: §b" + total + "§f/" + StarEnergyRepository.MAX_AMOUNT);
+                        player.sendMessage("§b    [ 별의 기운 ]§f 별의 기운 §b" + added + "§f 획득 §7(" + e.getDifficulty().getName() + ", " + playerDungeons.size() + "인 분배) §f보유: §b" + total + "§f/" + StarEnergyRepository.MAX_AMOUNT);
                     }
                 });
             }

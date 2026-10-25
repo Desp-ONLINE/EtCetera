@@ -5,11 +5,6 @@ import com.binggre.mmodungeon.api.DungeonRewardRoomEnterEvent;
 import com.binggre.mmodungeon.objects.PlayerDungeon;
 import com.binggre.mmodungeon.objects.base.Dungeon;
 import com.binggre.mmodungeon.objects.base.DungeonRoom;
-import com.binggre.mmoguild.MMOGuild;
-import com.binggre.mmoguild.objects.Guild;
-import com.binggre.mmoguild.objects.PlayerGuild;
-import com.binggre.mmoguild.repository.GuildRepository;
-import com.binggre.mmoguild.repository.PlayerGuildRepository;
 import com.binggre.mmomail.MMOMail;
 import com.binggre.mmomail.api.MailAPI;
 import com.binggre.mmomail.objects.Mail;
@@ -35,9 +30,6 @@ import java.util.List;
 
 
 public class FirstClearListener implements Listener {
-
-    private final GuildRepository gr = MMOGuild.getPlugin().getGuildRepository();
-    private final PlayerGuildRepository pgr = MMOGuild.getPlugin().getPlayerRepository();
 
     @Getter
     public static MongoCollection<Document> timeRaidPlayerDocument;
@@ -212,15 +204,7 @@ public class FirstClearListener implements Listener {
                 + ", raidId=" + e.getTimeRaid().getId()
                 + ", key=" + e.getTimeRaid().getId() + "-" + e.getDifficulty());
 
-        if (e.getDifficulty() <= 6) {
-            expLogic(e, 1);
-        } else if (e.getDifficulty() <= 9) {
-
-            expLogic(e, 2);
-        } else if (e.getDifficulty() <= 12) {
-
-            expLogic(e, 3);
-        }
+        // 길드 경험치는 MMOTimeRaid 가 클리어 시 직접 지급한다 (GuildExpUtil)
 
         if (e.getPlayers().size() != 1) {
             System.out.println("[FirstClear] 스킵: 솔로가 아님 (players=" + e.getPlayers().size() + ")");
@@ -313,19 +297,4 @@ public class FirstClearListener implements Listener {
 
     }
 
-    private void expLogic(TimeRaidClearEvent e, int exp) {
-        for (Player player : e.getPlayers()) {
-            PlayerGuild playerGuild = pgr.get(player.getUniqueId());
-            if (playerGuild == null) {
-                continue;
-            }
-            Guild guild = playerGuild.getGuild();
-            if (guild == null) {
-                continue;
-            }
-            guild.getInfo().addExp(exp);
-            guild.updateRedis();
-            gr.saveAsync(guild);
-        }
-    }
 }

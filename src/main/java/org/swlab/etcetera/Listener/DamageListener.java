@@ -28,7 +28,6 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.swlab.etcetera.EtCetera;
 import org.swlab.etcetera.Repositories.UserSettingRepository;
-import org.swlab.etcetera.Training.listeners.CombatListener;
 import org.swlab.etcetera.Training.objects.TrainingController;
 
 import java.math.BigDecimal;

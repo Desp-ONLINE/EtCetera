@@ -23,6 +23,7 @@ softdepend:
   - CustomEffect
   - IDEDamageSystem
   - Area
+  - MMO-Equipment
 commands:
   nbt검사:
   spawn:
@@ -152,6 +153,7 @@ commands:
   퀘스킵:
   마나회복:
   쿨초기화:
+  스포너설정:
   쿨타임감소:
     aliases: [ "znfxkdlarkath", "쿨감" ]
   템:

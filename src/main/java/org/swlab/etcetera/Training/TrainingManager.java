@@ -11,7 +11,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.swlab.etcetera.EtCetera;
 import org.swlab.etcetera.Training.commands.AdminCommand;
 import org.swlab.etcetera.Training.commands.UserCommand;
-import org.swlab.etcetera.Training.listeners.CombatListener;
 import org.swlab.etcetera.Training.listeners.PlayerListener;
 import org.swlab.etcetera.Training.listeners.TrainingInfoListener;
 import org.swlab.etcetera.Training.objects.TrainingRoom;
@@ -89,7 +88,6 @@ public final class TrainingManager {
         executeCommand(plugin, new AdminCommand());
 
         Bukkit.getPluginManager().registerEvents(new PlayerListener(), plugin);
-        Bukkit.getPluginManager().registerEvents(new CombatListener(), plugin);
         Bukkit.getPluginManager().registerEvents(new TrainingInfoListener(), plugin);
     }
 

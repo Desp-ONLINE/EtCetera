@@ -9,21 +9,26 @@ import org.bukkit.entity.Player;
  *
  * <p>계산 공식 (계수는 아래 상수에서 조정 가능 - 플레이스홀더 값):
  * <pre>
- *   크리배율   = 1 + (크리확률/100) × (크리데미지/100)
- *   보공배율   = 1 + (보공/100)
- *   공격력전투력 = 공격력% × 크리배율 × 보공배율 × ATTACK_PER_PERCENT
+ *   공격력배율   = 1 + (공격력%/100)                          (MythicLib SKILL_DAMAGE 합연산과 동일)
+ *   크리배율     = 1 + (min(크리확률,100)/100) × (크리데미지/100)
+ *   보공배율     = 1 + (소프트캡(보공)/100)                    (IDEDamageCalculator 소프트캡과 동일)
+ *   공격력전투력 = 공격력배율 × 크리배율 × 보공배율 × ATTACK_FACTOR
  *   체력전투력   = 체력 / HEALTH_UNIT × HEALTH_VALUE
  *   마나전투력   = 마나 / MANA_UNIT  × MANA_VALUE
- *   전투력      = 공격력전투력 + 체력전투력 + 마나전투력
+ *   전투력       = 공격력전투력 + 체력전투력 + 마나전투력
  * </pre>
- * 보공(보스 대상 공격력)은 크리 연산이 끝난 공격력에 마지막으로 곱해진다.
+ * 공격력전투력은 실제 보스 대상 기대 데미지 배율에 정비례한다.
  */
 public class CombatPowerUtil {
 
     /* ===== 계수 (플레이스홀더 값 - 밸런싱 시 여기만 수정) ===== */
 
-    /** 공격력 데미지 퍼센트 1%당 전투력 */
-    public static final double ATTACK_PER_PERCENT = 1000.0;
+    /** 공격 배율(공격력×크리×보공) 1.0 당 전투력. 공격력100%/크리50·150/보공70 기준 구공식과 같은 값(297,500)이 나오도록 맞춤 */
+    public static final double ATTACK_FACTOR = 50000.0;
+
+    /** 보공 소프트캡 (IDEDamageSystem IDEDamageCalculator 와 반드시 동일하게 유지) */
+    private static final double BOSS_DAMAGE_SOFT_CAP = 70.0;
+    private static final double BOSS_DAMAGE_LIMIT = 80.0;
 
     /** 체력 기준 단위 (이 수치 당 HEALTH_VALUE 전투력) */
     public static final double HEALTH_UNIT = 10000.0;
@@ -67,16 +72,30 @@ public class CombatPowerUtil {
         double health = statMap.getStat(STAT_HEALTH);
         double mana = statMap.getStat(STAT_MANA);
 
-        // 크리티컬 확률 1%당 공격력%에 (크리데미지/100) 만큼 기대값 가산
-        double critMultiplier = 1.0 + (critChance / 100.0) * (critPower / 100.0);
-        // 보공은 크리 연산이 끝난 공격력에 마지막으로 곱해진다
-        double bossMultiplier = 1.0 + (bossDamage / 100.0);
+        // SKILL_DAMAGE 는 MythicLib 에서 1 + 공격력%/100 으로 합연산된다
+        double attackMultiplier = 1.0 + (attackPercent / 100.0);
+        // 크리 기대값. 100% 초과 확률은 실제로 의미가 없으므로 자른다
+        double critMultiplier = 1.0 + (Math.min(critChance, 100.0) / 100.0) * (critPower / 100.0);
+        // 보공은 실제 데미지와 같은 소프트캡 적용
+        double bossMultiplier = 1.0 + (applyBossDamageSoftCap(bossDamage) / 100.0);
 
-        double attackPower = attackPercent * critMultiplier * bossMultiplier * ATTACK_PER_PERCENT;
+        double attackPower = attackMultiplier * critMultiplier * bossMultiplier * ATTACK_FACTOR;
         double healthPower = health / HEALTH_UNIT * HEALTH_VALUE;
         double manaPower = mana / MANA_UNIT * MANA_VALUE;
 
         return attackPower + healthPower + manaPower;
+    }
+
+    /**
+     * IDEDamageCalculator.applyBossDamageSoftCap 과 동일: 70까지는 그대로, 초과분은 80에 점근.
+     */
+    private static double applyBossDamageSoftCap(double stat) {
+        if (stat <= BOSS_DAMAGE_SOFT_CAP) {
+            return stat;
+        }
+        double range = BOSS_DAMAGE_LIMIT - BOSS_DAMAGE_SOFT_CAP;
+        double excess = stat - BOSS_DAMAGE_SOFT_CAP;
+        return BOSS_DAMAGE_SOFT_CAP + range * (1 - Math.exp(-excess / range));
     }
 
     private static final long EOK = 100_000_000L; // 억

@@ -281,7 +281,11 @@ public final class EtCetera extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new MimicListener(), this);
         Bukkit.getPluginManager().registerEvents(new BasicListener(), this);
         Bukkit.getPluginManager().registerEvents(new PetListener(), this);
-        Bukkit.getPluginManager().registerEvents(new EquipListener(), this);
+        if (Bukkit.getPluginManager().getPlugin("MMO-Equipment") != null) {
+            Bukkit.getPluginManager().registerEvents(new CombatPowerChangeListener(), this);
+        } else {
+            getLogger().warning("MMO-Equipment 플러그인이 없어 장비 전투력 변화 표시를 끕니다.");
+        }
         Bukkit.getPluginManager().registerEvents(new RespawnListener(), this);
         Bukkit.getPluginManager().registerEvents(new LevelUpListener(), this);
         Bukkit.getPluginManager().registerEvents(new BabelListener(), this);
@@ -315,7 +319,7 @@ public final class EtCetera extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new ItemSearchListener(), this);
         Bukkit.getPluginManager().registerEvents(new CataclysmMirrorListener(), this);
         Bukkit.getPluginManager().registerEvents(new SkillSequenceListener(), this);
-        // 첫 클리어 보상은 길드 경험치를 지급하므로 MMOGuild 에 의존한다
+        // 첫 클리어 보상 (튜토 채널 제외). 타임 던전 길드 경험치는 MMOTimeRaid 가 직접 지급
         if (isGuildEnabled()) {
             Bukkit.getPluginManager().registerEvents(new FirstClearListener(), this);
         }
@@ -325,6 +329,7 @@ public final class EtCetera extends JavaPlugin {
             Bukkit.getPluginManager().registerEvents(new IDEQuestListener(), this);
         }
         Bukkit.getPluginManager().registerEvents(new ItemFrameProtectListener(), this);
+        Bukkit.getPluginManager().registerEvents(new LootGoldListener(), this);
         if (Bukkit.getPluginManager().getPlugin("ItemsAdder") != null) {
             Bukkit.getPluginManager().registerEvents(new FurnitureProtectListener(), this);
         }
@@ -364,6 +369,9 @@ public final class EtCetera extends JavaPlugin {
         getCommand("초월완료").setExecutor(new AscendCommand());
         getCommand("채").setExecutor(new ChannelCommand());
         getCommand("쿨초기화").setExecutor(new CoolResetCommand());
+        SpawnerSettingCommand spawnerSettingCommand = new SpawnerSettingCommand();
+        getCommand("스포너설정").setExecutor(spawnerSettingCommand);
+        getCommand("스포너설정").setTabCompleter(spawnerSettingCommand);
         getCommand("쿨타임감소").setExecutor(new CooldownReduceCommand());
         getCommand("템").setExecutor(new ItemSearchCommand());
         SkillSequenceCommand skillSequenceCommand = new SkillSequenceCommand();

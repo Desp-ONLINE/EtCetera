@@ -1,5 +1,6 @@
 package org.swlab.etcetera.Convinience;
 
+import io.lumine.mythic.lib.api.item.NBTItem;
 import io.lumine.mythic.lib.api.player.MMOPlayerData;
 import io.lumine.mythic.lib.skill.trigger.TriggerMetadata;
 import io.lumine.mythic.lib.skill.trigger.TriggerType;
@@ -23,6 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * 자동 연계 시스템 시전기.
  * 등록한 합성무기를 순서대로 돌며, 인벤토리에 있는 무기의 액티브 스킬을 일정 틱 간격으로 자동 시전한다.
  * - 인벤토리에 없는 무기는 건너뛴다(시전 시점에 다시 확인).
+ * - 요구 레벨 등 아이템 사용 조건을 만족하지 못하는 무기는 건너뛴다.
  * - 쿨타임/마나가 부족한 스킬은 조용히 건너뛴다.
  * - 스킬 시전은 MMOItems 의 AbilityData.cast 를 그대로 사용하므로 쿨타임 적용·마나 소모·
  *   PlayerCastSkillEvent(마을 시전 금지 등) 가 손으로 쓸 때와 동일하게 처리된다.
@@ -118,6 +120,10 @@ public final class SkillSequenceRunner {
                 debug(player, key + " : 인벤토리에 없음 → 건너뜀");
                 continue;
             }
+            if (!canUse(player, weapon, verbose)) {
+                debug(player, key + " : 사용 조건(레벨 등) 미충족 → 건너뜀");
+                continue;
+            }
             List<AbilityData> abilities = MergedWeaponUtil.activeAbilities(weapon);
             debug(player, key + " : 액티브 스킬 " + abilities.size() + "개 " + describe(abilities));
             for (int i = 0; i < abilities.size(); i++) {
@@ -133,6 +139,11 @@ public final class SkillSequenceRunner {
         debug(player, "시작: " + steps.size() + "단계, 간격 " + getTickInterval() + "틱");
         RUNNING.add(uuid);
         new SequenceTask(player, steps).runTaskTimer(EtCetera.getInstance(), 0L, getTickInterval());
+    }
+
+    /** MMOItems 의 아이템 사용 조건(요구 레벨·직업 등)을 손으로 쓸 때와 동일하게 검사한다. */
+    private static boolean canUse(Player player, ItemStack weapon, boolean message) {
+        return PlayerData.get(player).getRPG().canUse(NBTItem.get(weapon), message);
     }
 
     private static String describe(List<AbilityData> abilities) {
@@ -182,6 +193,10 @@ public final class SkillSequenceRunner {
             ItemStack weapon = MergedWeaponUtil.findInInventory(player, step.key());
             if (weapon == null) {
                 debug(player, step.key() + " : 시전 시점에 인벤토리에 없음");
+                return;
+            }
+            if (!canUse(player, weapon, false)) {
+                debug(player, step.key() + " : 시전 시점에 사용 조건(레벨 등) 미충족");
                 return;
             }
 

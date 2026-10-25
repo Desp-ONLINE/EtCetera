@@ -36,6 +36,9 @@ public class UpgradeListener implements Listener {
     /** 초월 무기 획득 — 전 서버 방송 + 초월 권한 부여 */
     private static final List<String> CHOWOL_WEAPONS = JOBS.stream()
             .map(job -> "직업무기_6" + job + "0").toList();
+    private static final List<String> CHOWOL2_WEAPONS = JOBS.stream()
+            .map(job -> "직업무기_7" + job + "0").toList();
+
 
     private static final String HEPHAESTUS = " #FFD866헤파이스토스 #495057│ #F1F3F5";
 
@@ -64,6 +67,12 @@ public class UpgradeListener implements Listener {
             String message = ColorManager.format("§f      " + player.getName() + " §7님께서 §6" + jobName + " §7(으)로서의 #5E76FF자신의 한계§7를 넘어섰습니다.");
             sendBroadcast("", message, "");
             Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "lp user " + player.getName() + " permission set chowol." + jobName);
+        }
+        if (CHOWOL2_WEAPONS.contains(afterWeapon)) {
+            String jobName = afterWeapon.replace("직업무기_7", "").replace("0", "");
+            String message = ColorManager.format("§f      " + player.getName() + " §7님께서 §6" + jobName + " §7(으)로서의 #BA89FF자#C69DFF신#D1B0FF의 #E8D8FF두 #FFFFFF번#EEEFFF째 #CCD0FF한#BBC0FF계#AAB0FF를 §7넘어섰습니다.");
+            sendBroadcast("", message, "");
+            Bukkit.dispatchCommand(Bukkit.getConsoleSender(), "lp user " + player.getName() + " permission set chowol2." + jobName);
         }
     }
 
