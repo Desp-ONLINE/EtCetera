@@ -25,10 +25,10 @@ public class RaidCommand implements CommandExecutor {
         }
         player.sendMessage("§7§o /레이드 포기 : 명령어로 레이드를 중간에 포기하실 수 있습니다.");
         if(!EtCetera.getChannelType().equals("lobby")){
-            CommandUtil.runCommandAsOP(player, "채널 워프 lobby gui open 레이드");
+            CommandUtil.runCommandAsOP(player, "채널 워프 lobby 레이드오픈 메뉴");
             return true;
         }
-        CommandUtil.runCommandAsOP(player, "gui open 레이드");
+        CommandUtil.runCommandAsOP(player, "레이드오픈 메뉴");
         return false;
     }
 }

@@ -24,7 +24,7 @@ public class BabelListener implements Listener {
         String emptyLine = ColorManager.format("#FF3737§n                                                                              §f");
         String emptyMessage = "";
         String broadcastMessage = ColorManager.format("§f   "+player.getName()+" #FFB1B1님께서 바벨탑 §c"+floor+"#FFB1B1층을 클리어 하셨습니다!");
-        if(floor >70){
+        if(floor >=100){
             Bukkit.broadcastMessage(emptyLine);
             Bukkit.broadcastMessage(emptyMessage);
             Bukkit.broadcastMessage(broadcastMessage);

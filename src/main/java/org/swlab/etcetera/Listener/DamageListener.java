@@ -1,5 +1,7 @@
 package org.swlab.etcetera.Listener;
 
+import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
+import java.util.Set;
 import com.binggre.binggreapi.utils.NumberUtil;
 import fr.maxlego08.zauctionhouse.api.utils.Priority;
 import io.lumine.mythic.api.adapters.AbstractEntity;
@@ -37,6 +39,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class DamageListener implements Listener {
+    private static final Set<String> BREAKABLE_MOBS = Set.of("야누스_태양_태양구", "야누스_태양_해바라기");
+
 
 
 
@@ -83,9 +87,26 @@ public class DamageListener implements Listener {
         }
     }
 
+    // 플레이어 공격력이 0 이면 바닐라가 평타 처리를 건너뛰어 ENTITY_ATTACK 이벤트가 생기지 않는다.
+    // 평타로 깨는 기믹 몹은 공격 시작 단계에서 직접 1 피해를 넣어 MythicMobs 의 ~onDamaged 를 부른다.
+    @EventHandler
+    public void onBreakableMobAttack(PrePlayerAttackEntityEvent e) {
+        if (e.getAttacked().getType() != EntityType.PIG || !(e.getAttacked() instanceof LivingEntity victim)) {
+            return;
+        }
+        boolean breakable = MythicBukkit.inst().getMobManager().getActiveMob(victim.getUniqueId())
+                .map(mob -> BREAKABLE_MOBS.contains(mob.getType().getInternalName()))
+                .orElse(false);
+        if (!breakable) {
+            return;
+        }
+        e.setCancelled(true);
+        victim.damage(1, e.getPlayer());
+    }
+
     @EventHandler(priority = EventPriority.LOWEST)
     public void cancelInstantAttack(EntityDamageByEntityEvent e) {
-        if (e.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK && e.getDamager() instanceof Player) { // 기본공격 캔슬
+        if (e.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK && e.getDamager() instanceof Player && e.getEntityType() != EntityType.PIG) { // 기본공격 캔슬 (PIG 는 기본공격으로 깨는 기믹 몹이라 제외)
             e.setCancelled(true);
             return;
         }

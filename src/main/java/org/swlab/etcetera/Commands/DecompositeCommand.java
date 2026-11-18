@@ -76,6 +76,18 @@ public class DecompositeCommand implements CommandExecutor {
                     }
                 }
 
+                // 세계의 핵 50개 단위는 원초의핵 1개로 환산해서 지급한다. (예: 1010개 = 원초의핵 20개 + 세계의 핵 10개)
+                int primordialAmount = coreAmount / 50;
+                coreAmount %= 50;
+                int primordialTotal = primordialAmount;
+                int coreTotal = coreAmount;
+                while (primordialAmount > 0) {
+                    ItemStack item = MMOItems.plugin.getItem("MISCELLANEOUS", "기타_원초의핵");
+                    int stack = Math.min(primordialAmount, item.getMaxStackSize());
+                    item.setAmount(stack);
+                    items.add(item);
+                    primordialAmount -= stack;
+                }
                 while (coreAmount > 0) {
                     ItemStack item = MMOItems.plugin.getItem("MISCELLANEOUS", "기타_세계의핵");
                     int stack = Math.min(coreAmount, item.getMaxStackSize());
@@ -91,6 +103,7 @@ public class DecompositeCommand implements CommandExecutor {
                 player.sendMessage(ColorManager.format("#90FF78  레어 등급 무기를 총 §e"+rareAmount+"#90FF78 개 분해했습니다."));
                 player.sendMessage(ColorManager.format("#F0A9FF  에픽 등급 무기를 총 §e"+epicAmount+"#F0A9FF 개 분해했습니다."));
                 player.sendMessage(ColorManager.format("#A9FFFC 유니크 등급 무기를 총 §e"+uniqueAmount+"#A9FFFC 개 분해했습니다."));
+                player.sendMessage(ColorManager.format("§a  분해 보상은 메일함에서 수령하실 수 있습니다. §7(원초의핵 x"+primordialTotal+", 세계의 핵 x"+coreTotal+")"));
                 player.sendMessage("");
 
                 return true;
@@ -107,6 +120,7 @@ public class DecompositeCommand implements CommandExecutor {
         player.sendMessage(ColorManager.format("§f  #90FF78레어 등급 -> 세계의 핵 7개"));
         player.sendMessage(ColorManager.format("§f  #F0A9FF에픽 등급 -> 세계의 핵 10개"));
         player.sendMessage(ColorManager.format("§f  #A9FFFC유니크 등급 -> 세계의 핵 15개"));
+        player.sendMessage(ColorManager.format("§7  세계의 핵 50개마다 원초의핵 1개로 바꿔서 지급합니다."));
         player.sendMessage("");
     }
 

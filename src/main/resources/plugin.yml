@@ -44,7 +44,9 @@ commands:
   전리품:
     aliases: [ "wjsflvna", "전리품판매", "wjsflvnavksao", "상점", "상점가", "tkdwja", "tkdwjark", "후원상점", "캐시상점", "루비상점","fnqltkdwja", "zotltkdwja", "gndnjstkdwja" ]
   판도라:
-    aliases: [ "vksehfk", "특수무기", "xmrtnanrl" ]
+    aliases: [ "vksehfk" ]
+  특수무기:
+    aliases: [ "xmrtnanrl", "특무", "xmran" ]
   스텟:
     aliases: [ "스탯", "tmxot", "tmxpt", "stat", "ㅅㅌ", "tx" ]
   직업:
@@ -128,6 +130,7 @@ commands:
     aliases: [ "xkdlaejswjs", "ㅌㅇㄷㅈ" ]
   레이드:
     aliases: [ "fpdlem", "raid", "ㄹㅇㄷ" ]
+  주간레이드횟수설정:
   레이드횟수:
     aliases: [ "fpdlemghltnn", "주간레이드", "wnrksfpdlem" ]
   채집:
@@ -164,6 +167,10 @@ commands:
     aliases: ["ㅇㄱㅍㅁ", "drva", "dlfrhkfvksao"]
   일괄분해:
     aliases: ["dlfrhkfqnsgo"]
+  압축:
+    aliases: ["dkqcnr"]
+  분해:
+    aliases: ["qnsgo"]
   환던티켓지급:
   도플명령어:
   타임던전첫클리어보상:

@@ -40,8 +40,9 @@ public class RespawnListener implements Listener {
             int i = random.nextInt(0, 2);
             if (i == 0) {
                 CommandUtil.runCommandAsOP(player, "채널 워프 lobby 워프 이동 던전");
+            } else {
+                CommandUtil.runCommandAsOP(player, "채널 워프 lobby2 워프 이동 던전");
             }
-            CommandUtil.runCommandAsOP(player, "채널 워프 lobby2 워프 이동 던전");
         }
     }
 

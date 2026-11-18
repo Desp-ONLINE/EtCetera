@@ -272,12 +272,13 @@ public final class EtCetera extends JavaPlugin {
 
     public void registerEvents() {
         if (channelType.equals("lobby")) {
-            Bukkit.getPluginManager().registerEvents(new CrateListener(), this);
+            // 상자(판도라, 보물상자) 열기는 RandomBox 자체 상자 시스템이 처리한다.
             Bukkit.getPluginManager().registerEvents(new DungeonListener(), this);
 
 
         }
         Bukkit.getPluginManager().registerEvents(new LeapListener(), this);
+        Bukkit.getPluginManager().registerEvents(new org.swlab.etcetera.Listener.MythicConditionListener(), this);
         Bukkit.getPluginManager().registerEvents(new MimicListener(), this);
         Bukkit.getPluginManager().registerEvents(new BasicListener(), this);
         Bukkit.getPluginManager().registerEvents(new PetListener(), this);
@@ -314,6 +315,7 @@ public final class EtCetera extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new TrashcanListener(), this);
         Bukkit.getPluginManager().registerEvents(new HiddenExchangeListener(), this);
         Bukkit.getPluginManager().registerEvents(new StarEnergyListener(), this);
+        Bukkit.getPluginManager().registerEvents(new SpecialWeaponListener(), this);
         Bukkit.getPluginManager().registerEvents(new ClassSelectListener(), this);
         Bukkit.getPluginManager().registerEvents(new DungeonChannelListener(), this);
         Bukkit.getPluginManager().registerEvents(new ItemSearchListener(), this);
@@ -346,6 +348,8 @@ public final class EtCetera extends JavaPlugin {
         getCommand("히든교환").setExecutor(new HiddenExchangeCommand());
         getCommand("히든재료교환").setExecutor(new HiddenExchangeCommand());
         getCommand("일괄분해").setExecutor(new DecompositeCommand());
+        getCommand("압축").setExecutor(new MiningCompressCommand(MiningCompressCommand.Mode.COMPRESS));
+        getCommand("분해").setExecutor(new MiningCompressCommand(MiningCompressCommand.Mode.DISASSEMBLE));
         getCommand("일괄판매").setExecutor(new SellAllRewardCommand());
         getCommand("UI").setExecutor(new UICommand());
         if (isGuildEnabled()) {
@@ -390,8 +394,12 @@ public final class EtCetera extends JavaPlugin {
         getCommand("장사글").setExecutor(new TradeCommand());
         getCommand("레이드").setExecutor(new RaidCommand());
         getCommand("레이드횟수").setExecutor(new WeeklyRaidCountCommand());
+        getCommand("주간레이드횟수설정").setExecutor(new WeeklyRaidCountSetCommand());
         getCommand("타임던전").setExecutor(new TimeDungeonCommand());
         getCommand("판도라").setExecutor(new PandoraCommand());
+        SpecialWeaponCommand specialWeaponCommand = new SpecialWeaponCommand();
+        getCommand("특수무기").setExecutor(specialWeaponCommand);
+        getCommand("특수무기").setTabCompleter(specialWeaponCommand);
         getCommand("1").setExecutor(new Lobby1Command());
         getCommand("2").setExecutor(new Lobby2Command());
         StatCommand statCommand = new StatCommand();

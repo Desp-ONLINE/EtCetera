@@ -28,7 +28,6 @@ import org.swlab.etcetera.EtCetera;
 import org.swlab.etcetera.Repositories.StarEnergyRepository;
 import org.swlab.etcetera.Repositories.WeeklyRaidLimitRepository;
 import org.swlab.etcetera.Util.DataSyncCompat;
-import su.nightexpress.excellentcrates.api.event.CrateOpenEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;

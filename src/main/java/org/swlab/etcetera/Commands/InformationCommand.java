@@ -36,6 +36,7 @@ public class InformationCommand implements CommandExecutor {
         double additionalExperience = Math.round(statMap.getStat("ADDITIONAL_EXPERIENCE") * 100) / 100.0;
         double maxMana = Math.round(statMap.getStat("MAX_MANA") * 100) / 100.0;
         double customBossdamage = Math.round(statMap.getStat("CUSTOM_BOSSDAMAGE") * 100) / 100.0;
+        double additionalGold = Math.round(statMap.getStat("CUSTOM_ADDITIONAL_GOLD") * 100) / 100.0;
 
         long maxHealth = Math.round(health);
         NumberFormat numberFormat = NumberFormat.getInstance();
@@ -68,6 +69,10 @@ public class InformationCommand implements CommandExecutor {
         player.sendMessage(" ");
         player.sendMessage("§f  Ӻ §a경험치 획득량: §f+" + numberFormat.format(additionalExperience) + "%");
         sendDetailedInfo(player, statMap, "ADDITIONAL_EXPERIENCE");
+
+        player.sendMessage(" ");
+        player.sendMessage(ColorManager.format("&3  &eỾ #FFDA3D골드 획득량: §f+" + numberFormat.format(additionalGold) + "%"));
+        sendDetailedInfo(player, statMap, "CUSTOM_ADDITIONAL_GOLD");
 
         player.sendMessage(" ");
         player.sendMessage(ColorManager.format("&3  &fᎤ #2B5389최대 마나: §f+" + numberFormat.format(maxMana)));

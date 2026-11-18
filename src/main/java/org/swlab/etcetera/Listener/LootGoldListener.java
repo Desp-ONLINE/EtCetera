@@ -5,6 +5,7 @@ import io.lumine.mythic.api.mobs.MythicMob;
 import io.lumine.mythic.bukkit.events.MythicMobDeathEvent;
 import io.lumine.mythic.bukkit.events.MythicReloadedEvent;
 import io.lumine.mythic.lib.api.player.MMOPlayerData;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -26,6 +27,8 @@ public class LootGoldListener implements Listener {
     private static final double GOLD_RATE = 1.0;
     // 골드 추가 획득 비율 스탯 (10이면 10% 추가)
     private static final String ADDITIONAL_GOLD_STAT = "CUSTOM_ADDITIONAL_GOLD";
+    // 이 날짜 하루 동안만 골드 추가 획득 비율 +100% (CUSTOM_ADDITIONAL_GOLD 와 합연산)
+    private static final LocalDate DOUBLE_GOLD_DATE = LocalDate.of(2026, 11, 15);
     private static final Pattern MMOITEMS_DROP = Pattern.compile(
             "^mmoitems\\{([^}]*)}\\s*(\\S+)?");
 
@@ -44,6 +47,9 @@ public class LootGoldListener implements Listener {
         }
 
         double bonusRate = MMOPlayerData.get(player).getStatMap().getStat(ADDITIONAL_GOLD_STAT);
+        if (LocalDate.now().equals(DOUBLE_GOLD_DATE)) {
+            bonusRate += 100;
+        }
         if (bonusRate > 0) {
             gold = Math.floor(gold * (1 + bonusRate / 100.0));
         }

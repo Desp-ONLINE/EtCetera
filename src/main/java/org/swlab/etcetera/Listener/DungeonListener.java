@@ -8,8 +8,13 @@ import com.binggre.mmodungeon.api.DungeonRewardRoomEnterEvent;
 import com.binggre.mmodungeon.api.DungeonQuitEvent;
 import com.binggre.mmodungeon.objects.PlayerClearLog;
 import com.binggre.mmodungeon.objects.PlayerDungeon;
+import com.binggre.mmodungeon.objects.enums.RaidDifficulty;
 import com.binggre.velocitysocketclient.VelocityClient;
 import com.binggre.velocitysocketclient.listener.BroadcastStringVelocityListener;
+import com.mongodb.client.MongoCollection;
+import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.UpdateOptions;
+import com.mongodb.client.model.Updates;
 import io.lumine.mythic.api.MythicPlugin;
 import io.lumine.mythic.api.MythicProvider;
 import io.lumine.mythic.api.adapters.AbstractEntity;
@@ -20,12 +25,14 @@ import io.lumine.mythic.bukkit.events.MythicDamageEvent;
 import io.lumine.mythic.core.mobs.ActiveMob;
 import io.lumine.mythic.core.skills.auras.AuraRegistry;
 import io.lumine.mythic.lib.api.player.MMOPlayerData;
+import org.bson.Document;
 import org.example.dople.iDEParty.object.PartyMember;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.swlab.etcetera.Database.DatabaseRegister;
 import org.swlab.etcetera.EtCetera;
 import org.swlab.etcetera.Repositories.RaidCoinRepository;
 import org.swlab.etcetera.Repositories.StarEnergyRepository;
@@ -39,9 +46,17 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 
 public class DungeonListener implements Listener {
+
+    // 이벤트 종료: false 이면 알림과 재입장 쿨타임이 꺼진다
+    private static final boolean FIRST_CLEAR_EVENT_ENABLED = false;
+    private static final int FIRST_CLEAR_EVENT_RAID_ID = 118;
+    private static final long FIRST_CLEAR_REJOIN_COOLDOWN_MILLIS = Duration.ofMinutes(5).toMillis();
+    // 레이드를 열 수 있는 채널이 여러 개라 채널 이동으로 우회하지 못하도록 Mongo 에 저장한다
+    private static final String FIRST_CLEAR_COOLDOWN_COLLECTION = "FirstClearEventCooldown";
 
     private List<Integer> jinRegionCommandersDungeonID = new ArrayList<Integer>(Arrays.asList(13, 14, 15));
 
@@ -49,7 +64,12 @@ public class DungeonListener implements Listener {
     private static final int WEEKLY_LIMIT_MAX_DUNGEON_ID = 300;
     private static final List<Integer> WEEKLY_LIMIT_EXCLUDED_DUNGEON_IDS = Arrays.asList();
 
-    private boolean isWeeklyLimitedRaid(int dungeonID) {
+    // 퍼스트 클리어 이벤트의 알림과 재입장 쿨타임은 노멀 난이도에만 적용한다
+    private boolean isFirstClearEventRaid(int dungeonID, RaidDifficulty difficulty) {
+        return FIRST_CLEAR_EVENT_ENABLED && dungeonID == FIRST_CLEAR_EVENT_RAID_ID && difficulty == RaidDifficulty.NORMAL;
+    }
+
+    private boolean isWeeklyLimitedRaid(int dungeonID, RaidDifficulty difficulty) {
         if (WEEKLY_LIMIT_EXCLUDED_DUNGEON_IDS.contains(dungeonID)) {
             return false;
         }
@@ -179,7 +199,7 @@ public class DungeonListener implements Listener {
         if (e.isChallenge()) {
             return;
         }
-        if (!isWeeklyLimitedRaid(e.getDungeonRoom().getParent().getId())) {
+        if (!isWeeklyLimitedRaid(e.getDungeonRoom().getParent().getId(), e.getDifficulty())) {
             return;
         }
         for (PlayerDungeon playerDungeon : e.getPlayerDungeons()) {
@@ -202,7 +222,7 @@ public class DungeonListener implements Listener {
         // 챌린지 모드(보상 없음)는 입장 횟수/주간 제한 없이 입장할 수 있다
         boolean challenge = e.isChallenge();
 
-        if (!challenge && isWeeklyLimitedRaid(dungeonID)) {
+        if (!challenge && isWeeklyLimitedRaid(dungeonID, e.getDifficulty())) {
             List<String> loadingPlayers = new ArrayList<>();
             List<String> limitedPlayers = new ArrayList<>();
             for (PlayerDungeon playerDungeon : e.getPlayerDungeons()) {
@@ -279,6 +299,17 @@ public class DungeonListener implements Listener {
         }
 
 
+        // 다른 입장 조건을 모두 통과한 뒤에 검사해야 입장하지 못한 파티에 쿨타임이 걸리지 않는다
+        if (!e.isCancelled() && isFirstClearEventRaid(dungeonID, e.getDifficulty())) {
+            String cooldownMessage = findFirstClearCooldownMessage(e);
+            if (cooldownMessage != null) {
+                e.setCancelMessage(cooldownMessage);
+                e.setCancelled(true);
+                return;
+            }
+            recordFirstClearCooldown(e);
+        }
+
         if (!e.isCancelled()) {
             for (PlayerDungeon playerDungeon : e.getPlayerDungeons()) {
                 Player player = playerDungeon.toPlayer();
@@ -290,6 +321,75 @@ public class DungeonListener implements Listener {
         // 메시지 출력부
 
 
+    }
+
+    private MongoCollection<Document> getFirstClearCooldownCollection() {
+        return DatabaseRegister.getInstance().getMongoDatabase().getCollection(FIRST_CLEAR_COOLDOWN_COLLECTION);
+    }
+
+    private String findFirstClearCooldownMessage(DungeonJoinEvent e) {
+        List<String> uuids = new ArrayList<>();
+        for (PlayerDungeon playerDungeon : e.getPlayerDungeons()) {
+            uuids.add(playerDungeon.getId().toString());
+        }
+        Map<String, Long> joinedAtByUuid = new HashMap<>();
+        for (Document document : getFirstClearCooldownCollection().find(Filters.in("_id", uuids))) {
+            joinedAtByUuid.put(document.getString("_id"), document.getLong("joinedAt"));
+        }
+
+        long now = System.currentTimeMillis();
+        List<String> waitingPlayers = new ArrayList<>();
+        for (PlayerDungeon playerDungeon : e.getPlayerDungeons()) {
+            Long joinedAt = joinedAtByUuid.get(playerDungeon.getId().toString());
+            if (joinedAt == null) {
+                continue;
+            }
+            long remainingMillis = FIRST_CLEAR_REJOIN_COOLDOWN_MILLIS - (now - joinedAt);
+            if (remainingMillis > 0) {
+                long remainingSeconds = (remainingMillis + 999) / 1000;
+                waitingPlayers.add(playerDungeon.getNickname() + " " + (remainingSeconds / 60) + "분 " + (remainingSeconds % 60) + "초");
+            }
+        }
+        if (waitingPlayers.isEmpty()) {
+            return null;
+        }
+        return "§6[퍼스트 클리어] §c입장 후 5분이 지나야 다시 입장하실 수 있습니다. §7(" + String.join(", ", waitingPlayers) + ")";
+    }
+
+    private void recordFirstClearCooldown(DungeonJoinEvent e) {
+        MongoCollection<Document> collection = getFirstClearCooldownCollection();
+        long now = System.currentTimeMillis();
+        for (PlayerDungeon playerDungeon : e.getPlayerDungeons()) {
+            collection.updateOne(Filters.eq("_id", playerDungeon.getId().toString()),
+                    Updates.set("joinedAt", now), new UpdateOptions().upsert(true));
+        }
+    }
+
+    // 야누스(118) 퍼스트 클리어 이벤트: 노멀 난이도 클리어만 인정하고 보상 없는 챌린지 모드는 인정하지 않는다.
+    // 보상방 진입 시점의 명단을 써야 상자를 받지 않고 먼저 나간 파티원도 빠지지 않는다.
+    @EventHandler
+    public void onFirstClearEventRaidClear(DungeonRewardRoomEnterEvent e) {
+        if (e.isChallenge() || !isFirstClearEventRaid(e.getDungeonRoom().getParent().getId(), e.getDifficulty())) {
+            return;
+        }
+        List<String> nicknames = new ArrayList<>();
+        for (PlayerDungeon playerDungeon : e.getPlayerDungeons()) {
+            nicknames.add(playerDungeon.getNickname());
+            Player player = playerDungeon.toPlayer();
+            if (player != null) {
+                player.sendMessage("§6[퍼스트 클리어] §f파티원 중 대표자 한 분께서 고객센터를 통해 문의하셔야 정상 처리 됩니다.");
+            }
+        }
+
+        String line = "§3§n                                                                                 §r";
+        List<String> messages = List.of(line, "",
+                "§6[퍼스트 클리어] §f낮과 밤의 균형을 맞춘 파티가 등장했습니다.",
+                "§7 클리어 파티: " + String.join(", ", nicknames),
+                line);
+        for (String message : messages) {
+            Bukkit.broadcastMessage(message);
+            VelocityClient.getInstance().getConnectClient().send(BroadcastStringVelocityListener.class, message);
+        }
     }
 
     public void sendEnterMessage(Integer dungeonID, Player player) {

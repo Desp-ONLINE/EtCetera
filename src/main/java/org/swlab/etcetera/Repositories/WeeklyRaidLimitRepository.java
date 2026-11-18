@@ -98,6 +98,22 @@ public class WeeklyRaidLimitRepository {
         return newClearCount;
     }
 
+    // 다른 채널에 있거나 접속 중이 아닌 대상도 지정할 수 있도록 Player 객체 없이 기록한다.
+    public void setClearCount(String uuid, String nickname, int clearCount) {
+        String currentWeekStart = getCurrentWeekStart();
+        writeToDatabase(uuid, nickname, clearCount, currentWeekStart);
+
+        WeeklyRaidClearDTO dto = weeklyRaidClearCache.get(uuid);
+        if (dto != null) {
+            dto.setWeekStart(currentWeekStart);
+            dto.setClearCount(clearCount);
+        }
+    }
+
+    public Document findByNickname(String nickname) {
+        return weeklyRaidClearCollection.find(new Document("nickname", nickname)).first();
+    }
+
     public WeeklyRaidClearDTO loadUserData(Player player) {
         Document document = weeklyRaidClearCollection.find(new Document("uuid", player.getUniqueId().toString())).first();
         if (document == null) {

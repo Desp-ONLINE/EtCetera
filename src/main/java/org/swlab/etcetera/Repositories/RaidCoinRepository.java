@@ -150,7 +150,7 @@ public class RaidCoinRepository {
         }
         List<ItemStack> items = new ArrayList<>();
 
-        ItemStack item = MMOItems.plugin.getItem("MISCELLANEOUS", "기타_보스코인3");
+        ItemStack item = MMOItems.plugin.getItem("MISCELLANEOUS", "기타_보스코인4");
         item.setAmount(normalRewardGapAmount);
         items.add(item);
 
@@ -173,7 +173,7 @@ public class RaidCoinRepository {
         }
         List<ItemStack> items = new ArrayList<>();
 
-        ItemStack item = MMOItems.plugin.getItem("MISCELLANEOUS", "기타_상급보스코인3");
+        ItemStack item = MMOItems.plugin.getItem("MISCELLANEOUS", "기타_상급보스코인4");
         item.setAmount(specialRewardGapAmount);
         items.add(item);
 
@@ -197,7 +197,7 @@ public class RaidCoinRepository {
         }
         List<ItemStack> items = new ArrayList<>();
 
-        ItemStack item = MMOItems.plugin.getItem("MISCELLANEOUS", "기타_특급보스코인3");
+        ItemStack item = MMOItems.plugin.getItem("MISCELLANEOUS", "기타_특급보스코인4");
         item.setAmount(premiumRewardGapAmount);
         items.add(item);
 

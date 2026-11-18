@@ -101,6 +101,9 @@ public class CooldownPlaceholder extends PlaceholderExpansion {
                 case "Drop Item":
                     key = "Q";
                     break;
+                    case "Shift Drop Item":
+                        key = "S+Q";
+                        break;
             }
             String name = ability.getAbility().getName();
             String replacedName = name.replace(" ", "_").toLowerCase();

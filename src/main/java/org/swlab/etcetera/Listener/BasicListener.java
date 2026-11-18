@@ -160,6 +160,9 @@ public class BasicListener implements Listener {
     public void onJoin(PlayerJoinEvent e) {
         Player player = e.getPlayer();
 
+        // 튜토리얼 잠금이나 부활 대기 중 접속이 끊기면 무적 값이 플레이어 데이터에 남아 몹이 타겟으로 잡지 못한다
+        player.setInvulnerable(false);
+
 
         e.setJoinMessage("");
         player.setHealthScale(20);
