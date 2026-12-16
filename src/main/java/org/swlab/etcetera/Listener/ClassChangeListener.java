@@ -13,6 +13,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.swlab.etcetera.EtCetera;
 import org.swlab.etcetera.Util.CommandUtil;
+import org.swlab.etcetera.Util.JobWeaponUtil;
 
 
 public class ClassChangeListener implements Listener {
@@ -52,9 +53,11 @@ public class ClassChangeListener implements Listener {
             player.getInventory().addItem(basicWeapon);
             mmoCoreAPI.getPlayerData(player).setClassPoints(999);
         }
-        // 전직 퀘스트 클리어 시 해당 차수 기본템 자동 지급 (90000~: 2차, 90010~: 3차, 90020~: 4차, 90030~: 각성)
-        if (id >= 90000 && id < 90040) {
-            String tier = switch ((id - 90000) / 10) {
+        // 전직 퀘스트 클리어 시 해당 차수 기본템 자동 지급 (90000~: 2차, 90010~: 3차, 90020~: 4차, 90030~: 각성,
+        // 나중에 추가된 직업은 90100 + 순번 * 10 + 단계. 단계 계산은 JobWeaponUtil.jobQuestStage)
+        int stage = JobWeaponUtil.jobQuestStage(id);
+        if (stage >= 0 && stage <= JobWeaponUtil.STAGE_AWAKEN) {
+            String tier = switch (stage) {
                 case 0 -> "2";
                 case 1 -> "3";
                 case 2 -> "4";

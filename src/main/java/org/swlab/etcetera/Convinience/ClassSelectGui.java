@@ -29,10 +29,10 @@ public class ClassSelectGui implements InventoryHolder {
     private static final String TITLE = "직업 선택";
 
     // 배경 유리판 배치 (x = 직업/안내 아이콘 자리)
-    // G=회색 R=빨강 g=초록 O=주황 M=자홍 L=연두 P=보라 C=청록
+    // G=회색 R=빨강 g=초록 O=주황 M=자홍 L=연두 P=보라 C=청록 B=하늘(베르세르크)
     private static final String[] LAYOUT = {
-            "GGRRgOMMM",
-            "GxGxMxOxM",
+            "GGRBxBMMM",
+            "GxGxBxOxM",
             "GGRMxMOMM",
             "LLLRxRgPP",
             "LxCxRxgxP",
@@ -63,7 +63,10 @@ public class ClassSelectGui implements InventoryHolder {
                 "#1AFF50판", "후방에서 석궁을 사용하는 궁사", "으로", null, null),
         FATAL(43, "페이탈", Material.DIAMOND_SWORD, 26752, null,
                 "#3C148C페이탈", "암흑의 힘을 빌린 뇌격의 창술사", "로",
-                "§a + §f다른 직업과 다르게, §8흉조§f 효과를 가진 적에게 흉조 효과 §c1§f마다 §b§n+5%§f의 데미지를 가합니다.", null);
+                "§a + §f다른 직업과 다르게, §8흉조§f 효과를 가진 적에게 흉조 효과 §c1§f마다 §b§n+5%§f의 데미지를 가합니다.", null),
+        // 아이콘은 베르세르크 1차 무기 모델(ItemsAdder berserk_weapons.yml 의 model_id 13001)
+        BERSERK(4, "베르세르크", Material.IRON_SWORD, 13001, null,
+                "#6EE0F0베#82E0F0르#97E1EF세#ABE1EF르#C0E2EE크", "서리 어린 분노로 도끼를 휘두르는 광전사", "로", null, null);
 
         private final int slot;
         private final String className;
@@ -208,6 +211,7 @@ public class ClassSelectGui implements InventoryHolder {
             case 'L' -> Material.LIME_STAINED_GLASS_PANE;
             case 'P' -> Material.PURPLE_STAINED_GLASS_PANE;
             case 'C' -> Material.CYAN_STAINED_GLASS_PANE;
+            case 'B' -> Material.LIGHT_BLUE_STAINED_GLASS_PANE;
             default -> null;
         };
     }

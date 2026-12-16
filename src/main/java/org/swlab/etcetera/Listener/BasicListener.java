@@ -339,12 +339,25 @@ public class BasicListener implements Listener {
         e.setCancelled(true);
     }
 
+    /** 쉬프트+우클릭으로 엔티티에 올라타는 것을 막는다.(어느 플러그인이 태우든 탑승 단계에서 취소) */
+    @EventHandler(priority = EventPriority.HIGHEST)
+    public void cancelSneakMount(EntityMountEvent e) {
+        if (e.getEntity() instanceof Player player && player.isSneaking()) {
+            e.setCancelled(true);
+        }
+    }
+
     @EventHandler(priority = EventPriority.HIGHEST)
     public void cancelThrowItem(PlayerDropItemEvent e) {
         Item itemDrop = e.getItemDrop();
         ItemStack itemStack = itemDrop.getItemStack();
         if (!e.getPlayer().isOp()) {
             e.setCancelled(true);
+        }
+        // 관리자라도 검(SWORD) 아이템은 Q로 버릴 수 없다.
+        if (itemStack.getType().name().endsWith("_SWORD")) {
+            e.setCancelled(true);
+            return;
         }
         String id = MMOItems.getID(itemStack);
         if (id == null) {

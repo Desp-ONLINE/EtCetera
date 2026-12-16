@@ -14,6 +14,7 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.swlab.etcetera.EtCetera;
 import org.swlab.etcetera.Training.TrainingManager;
+import org.swlab.etcetera.Util.CooldownUtil;
 import org.swlab.etcetera.Training.log.TrainingSessionLogger;
 import org.swlab.etcetera.Util.CommandUtil;
 
@@ -180,7 +181,7 @@ public class TrainingController {
         result.append("\n");
         player.sendMessage(ColorManager.format(result.toString()));
 
-        MMOPlayerData.get(player).getCooldownMap().clearAllCooldowns();
+        CooldownUtil.refreshAfterContent(player);
     }
 
     private static String getPlayerJob(Player player) {

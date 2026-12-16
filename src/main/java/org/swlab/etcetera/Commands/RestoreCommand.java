@@ -22,6 +22,7 @@ import org.jetbrains.annotations.NotNull;
 import org.swlab.etcetera.Database.DatabaseRegister;
 import org.swlab.etcetera.EtCetera;
 import org.swlab.etcetera.Util.CommandUtil;
+import org.swlab.etcetera.Util.JobWeaponUtil;
 import org.swlab.etcetera.Util.QuestCompat;
 
 import java.util.ArrayList;
@@ -73,17 +74,7 @@ public class RestoreCommand implements CommandExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
         Player player = (Player) commandSender;
-        HashMap<String, Integer> jobList = new HashMap<>();
-        jobList.put("드레드노트", 0);
-        jobList.put("크루세이더", 1);
-        jobList.put("파우스트", 2);
-        jobList.put("오베론", 3);
-        jobList.put("인페르노", 4);
-        jobList.put("제피르", 5);
-        jobList.put("루인드", 6);
-        jobList.put("판", 7);
-        jobList.put("페이탈", 8);
-        jobList.put("퀘이사", 9);
+        // 전직 퀘스트 번호는 JobWeaponUtil.jobQuestId 한 곳에서 계산한다 (2026-11-28 베르세르크 추가로 90100 번대가 생김)
         if (strings.length == 0) {
             player.sendMessage("");
             player.sendMessage(ColorManager.format("#25A79D /복구 [전직] [차수(2/3/4/각성)] §f- 해당 전직의 서를 복구받습니다. §7§o(ex: /복구 전직 2 - 2차 전직의 서를 복구 받습니다.)"));
@@ -180,7 +171,7 @@ public class RestoreCommand implements CommandExecutor {
                 if (strings[1].equals("2")) {
                     MMOCoreAPI mmoCoreAPI = new MMOCoreAPI(EtCetera.getInstance());
                     PlayerClass playerClass = mmoCoreAPI.getPlayerData(player).getProfess();
-                    if (BasicWeaponCommand.checkisFinished(player, 90000 + jobList.get(playerClass.getName()), mmoCoreAPI.getPlayerData(player).getLevel(), 20)) {
+                    if (BasicWeaponCommand.checkisFinished(player, JobWeaponUtil.jobQuestId(playerClass.getName(), JobWeaponUtil.STAGE_2ND), mmoCoreAPI.getPlayerData(player).getLevel(), 20)) {
                         player.sendMessage("§a 복구가 완료 되었습니다. 인벤토리를 확인해주세요.");
                         ItemStack item = MMOItems.plugin.getItem("MISCELLANEOUS", "퀘스트_전직의증서2");
                         player.getInventory().addItem(item);
@@ -193,7 +184,7 @@ public class RestoreCommand implements CommandExecutor {
                 if (strings[1].equals("3")) {
                     MMOCoreAPI mmoCoreAPI = new MMOCoreAPI(EtCetera.getInstance());
                     PlayerClass playerClass = mmoCoreAPI.getPlayerData(player).getProfess();
-                    if (BasicWeaponCommand.checkisFinished(player, 90010 + jobList.get(playerClass.getName()), mmoCoreAPI.getPlayerData(player).getLevel(), 45)) {
+                    if (BasicWeaponCommand.checkisFinished(player, JobWeaponUtil.jobQuestId(playerClass.getName(), JobWeaponUtil.STAGE_3RD), mmoCoreAPI.getPlayerData(player).getLevel(), 45)) {
                         player.sendMessage("§a 복구가 완료 되었습니다. 인벤토리를 확인해주세요.");
                         ItemStack item = MMOItems.plugin.getItem("MISCELLANEOUS", "퀘스트_전직의증서3");
                         player.getInventory().addItem(item);
@@ -207,7 +198,7 @@ public class RestoreCommand implements CommandExecutor {
                 if (strings[1].equals("4")) {
                     MMOCoreAPI mmoCoreAPI = new MMOCoreAPI(EtCetera.getInstance());
                     PlayerClass playerClass = mmoCoreAPI.getPlayerData(player).getProfess();
-                    if (BasicWeaponCommand.checkisFinished(player, 90020 + jobList.get(playerClass.getName()), mmoCoreAPI.getPlayerData(player).getLevel(), 70)) {
+                    if (BasicWeaponCommand.checkisFinished(player, JobWeaponUtil.jobQuestId(playerClass.getName(), JobWeaponUtil.STAGE_4TH), mmoCoreAPI.getPlayerData(player).getLevel(), 70)) {
                         player.sendMessage("§a 복구가 완료 되었습니다. 인벤토리를 확인해주세요.");
                         ItemStack item = MMOItems.plugin.getItem("MISCELLANEOUS", "퀘스트_전직의증서4");
                         player.getInventory().addItem(item);

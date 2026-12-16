@@ -13,8 +13,11 @@ import org.bukkit.inventory.ItemStack;
 import org.desp.IDEPass.api.IDEPassAPI;
 import org.desp.IDEPass.dto.IDEPassUserDataDto;
 import org.swlab.etcetera.Util.DataSyncCompat;
+import org.swlab.etcetera.Util.LootBagCompat;
 import org.jetbrains.annotations.NotNull;
 import org.swlab.etcetera.EtCetera;
+
+import java.util.Map;
 
 public class SellAllRewardCommand implements CommandExecutor {
 
@@ -58,11 +61,44 @@ public class SellAllRewardCommand implements CommandExecutor {
             itemStack.setAmount(0);
         }
 
+        boolean soldFromBag = false;
+        // 전리품 가방(EXPManager)에 들어 있는 전리품도 함께 판매한다. 가방을 쓸 수 없는 상태면 null 이라 건너뛴다.
+        Map<String, Integer> bag = LootBagCompat.contents(player);
+        if (bag != null) {
+            for (Map.Entry<String, Integer> entry : bag.entrySet()) {
+                ItemStack item = MMOItems.plugin.getItem("MISCELLANEOUS", entry.getKey());
+                if (item == null) {
+                    continue;
+                }
+                item.setAmount(1);
+                double unitPrice = ShopGuiPlusApi.getItemStackPriceSell(item);
+                if (unitPrice <= 0) {
+                    continue;
+                }
+                // 가방에서 실제로 빠진 수량만큼만 판매 금액에 넣는다.
+                int sold = LootBagCompat.take(player, entry.getKey(), entry.getValue());
+                if (sold <= 0) {
+                    continue;
+                }
+                double price = unitPrice * sold;
+                sellPrice += price;
+                soldFromBag = true;
+                player.sendMessage(
+                        ColorManager.format("#FBFFBC 판매 대상 아이템: " + item.getItemMeta().getDisplayName())
+                                + "§f x" + sold
+                                + " §7§o( " + price + " 골드, 전리품 가방 )"
+                );
+            }
+            if (soldFromBag) {
+                LootBagCompat.save(player);
+            }
+        }
+
         EconomyManager.addMoney(player, sellPrice);
 
         player.sendMessage("");
         player.sendMessage(ColorManager.format(
-                "#FFF285  [ 전리품 일괄 판매 ] §f인벤토리의 전리품을 모두 판매하여 §6"
+                "#FFF285  [ 전리품 일괄 판매 ] §f" + (soldFromBag ? "인벤토리와 전리품 가방" : "인벤토리") + "의 전리품을 모두 판매하여 §6"
                         + NumberUtil.applyComma(sellPrice)
                         + " §f만큼의 골드를 획득하였습니다."
         ));

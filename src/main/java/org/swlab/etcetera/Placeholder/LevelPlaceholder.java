@@ -34,11 +34,29 @@ public class LevelPlaceholder extends PlaceholderExpansion {
     }
 
     @Override
+    public boolean persist() {
+        return true;
+    }
+
+    @Override
     public String onPlaceholderRequest(Player player, @NotNull String identifier) {
         String[] split = identifier.split("_");
         final String arg1 = split[0];
+        MMOCoreAPI mmoCoreAPI = new MMOCoreAPI(etCetera);
+
+        if (Objects.equals(arg1, "levelNumber")) {
+            // 잠수 채널이거나 데이터가 없으면 0을 돌려줘 탭 맨 뒤로 보낸다 (실제 레벨은 1 이상)
+            if (player == null || "afk".equals(EtCetera.getChannelType())) {
+                return "0";
+            }
+            try {
+                return String.valueOf(mmoCoreAPI.getPlayerData(player).getLevel());
+            } catch (Exception e) {
+                return "0";
+            }
+        }
+
         if (Objects.equals(arg1, "level")) {
-            MMOCoreAPI mmoCoreAPI = new MMOCoreAPI(etCetera);
             if (EtCetera.getChannelType().equals("afk")) {
                 return "§7§o 잠수중...";
             }
@@ -66,7 +84,6 @@ public class LevelPlaceholder extends PlaceholderExpansion {
         } else if (Objects.equals(arg1, "classLevel")) {
             final String arg2 = split[1];
 
-            MMOCoreAPI mmoCoreAPI = new MMOCoreAPI(etCetera);
             if (EtCetera.getChannelType().equals("afk")) {
                 return "§7§o 잠수중...";
             }

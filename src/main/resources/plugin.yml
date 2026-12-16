@@ -184,6 +184,8 @@ commands:
   별의기운:
     aliases: [ "qufdmlrldns", "별기" ]
   레이드챌린지:
+  레챌:
+    aliases: [ "fpcof", "레이드챌린지현황" ]
   공헌의탑:
     aliases: ["rhdgjsdmlxkq", "공탑", "rhdxkq"]
   도감등록증:

@@ -283,8 +283,7 @@ public class StarEnergyGui implements InventoryHolder {
 
         inventory.setItem(SLOT_DISMANTLE, simple(Material.GRINDSTONE, STAR + "보스 장비 분해", false,
                 "",
-                SOFT + "레이드 보스 장비를 분해해",
-                SOFT + "해당 레이드 별의 기운의 " + STAR + DISMANTLE_PERCENT + "%" + SOFT + "를 얻습니다.",
+                SOFT + "- 레이드 보스 장비를 분해해 해당 레이드 별의 기운의 " + STAR + DISMANTLE_PERCENT + "%" + SOFT + "를 얻습니다.",
                 "",
                 STAR + "클릭하여 분해 화면을 열 수 있습니다."));
 

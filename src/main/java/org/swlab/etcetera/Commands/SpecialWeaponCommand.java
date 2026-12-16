@@ -13,6 +13,7 @@ import org.jetbrains.annotations.NotNull;
 import org.swlab.etcetera.Util.PastelColor;
 import org.swlab.etcetera.Repositories.SpecialWeaponTicketRepository;
 import org.swlab.etcetera.Util.DataSyncCompat;
+import org.swlab.etcetera.Util.SpecialWeaponMailConverter;
 import org.swlab.etcetera.Util.SpecialWeaponTable;
 
 import java.util.ArrayList;
@@ -27,6 +28,7 @@ import java.util.UUID;
  * /특수무기 회수 <무기이름> (개수)   : +0 특수무기를 메일로 회수 (개수 생략 시 전부)
  * /특수무기 분해 <무기이름> (개수)   : 획득권을 분해해 세계의 핵 지급 (개수 생략 시 전부)
  * /특수무기 전체분해               : 분해 가능한 획득권을 모두 분해
+ * /특수무기 메일전환 <닉네임>        : (OP) 그 유저 메일함의 +0 특수무기를 획득권으로 바꿔 보관함에 넣는다
  * 획득권은 손에 들고 우클릭하면 보관된다. (SpecialWeaponListener)
  */
 public class SpecialWeaponCommand implements TabExecutor {
@@ -39,6 +41,15 @@ public class SpecialWeaponCommand implements TabExecutor {
 
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
+        // 관리자 전용. 지정한 유저의 메일함에 실물로 들어 있는 +0 특수무기를 획득권으로 바꿔 보관함에 넣는다.
+        if (args.length >= 1 && args[0].equals("메일전환") && sender.isOp()) {
+            if (args.length < 2) {
+                sender.sendMessage(ColorManager.format(PREFIX + PastelColor.ERROR + "/특수무기 메일전환 [닉네임]"));
+                return true;
+            }
+            SpecialWeaponMailConverter.run(sender, args[1]);
+            return true;
+        }
         if (!(sender instanceof Player player)) {
             sender.sendMessage("플레이어만 사용할 수 있는 명령어입니다.");
             return true;
@@ -241,6 +252,11 @@ public class SpecialWeaponCommand implements TabExecutor {
         if (args.length == 1) {
             for (String sub : List.of("회수", "분해", "전체분해")) {
                 if (sub.startsWith(args[0])) result.add(sub);
+            }
+            if (sender.isOp() && "메일전환".startsWith(args[0])) result.add("메일전환");
+        } else if (args.length == 2 && args[0].equals("메일전환") && sender.isOp()) {
+            for (Player online : org.bukkit.Bukkit.getOnlinePlayers()) {
+                if (online.getName().startsWith(args[1])) result.add(online.getName());
             }
         } else if (args.length == 2 && (args[0].equals("회수") || args[0].equals("분해"))) {
             if (sender instanceof Player player) {

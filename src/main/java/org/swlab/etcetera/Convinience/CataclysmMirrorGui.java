@@ -127,8 +127,7 @@ public class CataclysmMirrorGui implements InventoryHolder {
             meta.setDisplayName(ColorManager.format(PASTEL_BLUE + " 격변의 거울"));
             List<String> lore = new ArrayList<>();
             lore.add("");
-            lore.add(ColorManager.format(SOFT_GRAY + "   거울에 무기를 비추어 다른 직업의"));
-            lore.add(ColorManager.format(SOFT_GRAY + "   무기로 변환합니다."));
+            lore.add(ColorManager.format(SOFT_GRAY + "   - 거울에 무기를 비추어 다른 직업의 무기로 변환합니다."));
             lore.add("");
             lore.add(ColorManager.format(SOFT_WHITE + "   유지 : " + PASTEL_YELLOW + "차수" + DIM_GRAY + " / " + PASTEL_YELLOW + "강화 등급"));
             lore.add("");

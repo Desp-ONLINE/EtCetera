@@ -10,36 +10,14 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.swlab.etcetera.EtCetera;
+import org.swlab.etcetera.Util.JobWeaponUtil;
 import org.swlab.etcetera.Util.QuestCompat;
-
-import java.util.HashMap;
 
 public class BasicWeaponCommand implements CommandExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
         Player player = (Player) sender;
-        HashMap<String, Integer> jobList = new HashMap<>();
-        jobList.put("크루세이더", 1);
-        jobList.put("드레드노트", 0);
-        jobList.put("파우스트", 2);
-        jobList.put("오베론", 3);
-        jobList.put("인페르노", 4);
-        jobList.put("제피르", 5);
-        jobList.put("루인드", 6);
-        jobList.put("판", 7);
-        jobList.put("페이탈", 8);
-        jobList.put("퀘이사", 9);
-        HashMap<String, Integer> awakenedJobList = new HashMap<>();
-        awakenedJobList.put("크루세이더", 1);
-        awakenedJobList.put("드레드노트", 0);
-        awakenedJobList.put("파우스트", 2);
-        awakenedJobList.put("오베론", 5);
-        awakenedJobList.put("인페르노", 6);
-        awakenedJobList.put("제피르", 4);
-        awakenedJobList.put("루인드", 3);
-        awakenedJobList.put("판", 7);
-        awakenedJobList.put("페이탈", 8);
-        awakenedJobList.put("퀘이사", 9);
+        // 전직 퀘스트 번호는 JobWeaponUtil.jobQuestId 한 곳에서 계산한다 (2026-11-28 베르세르크 추가로 90100 번대가 생김)
 
         if (strings.length == 0) {
             player.sendMessage("§e [기본템] §f/기본템 <1/2/3/4/각성> - §7지급 받으실 기본템의 전직 등급을 함께 작성해주세요.");
@@ -53,7 +31,7 @@ public class BasicWeaponCommand implements CommandExecutor {
 
         switch (strings[0]) {
             case "2":
-                if (checkisFinished(player, 90000 + jobList.get(playerClass.getName()), mmoCoreAPI.getPlayerData(player).getLevel(), 20)) {
+                if (checkisFinished(player, JobWeaponUtil.jobQuestId(playerClass.getName(), JobWeaponUtil.STAGE_2ND), mmoCoreAPI.getPlayerData(player).getLevel(), 20)) {
                     ItemStack jobItem = MMOItems.plugin.getItem("JOB_EQUIPMENT", "긍지_" + playerClass.getName() + "2");
                     player.getInventory().addItem(jobItem);
                     ItemStack basicWeapon = MMOItems.plugin.getItem("SWORD", "직업무기_2" + playerClass.getName() + "0");
@@ -66,7 +44,7 @@ public class BasicWeaponCommand implements CommandExecutor {
                 }
                 break;
             case "3":
-                if (checkisFinished(player, 90010 + jobList.get(playerClass.getName()), mmoCoreAPI.getPlayerData(player).getLevel(), 45)) {
+                if (checkisFinished(player, JobWeaponUtil.jobQuestId(playerClass.getName(), JobWeaponUtil.STAGE_3RD), mmoCoreAPI.getPlayerData(player).getLevel(), 45)) {
                     ItemStack jobItem = MMOItems.plugin.getItem("JOB_EQUIPMENT", "긍지_" + playerClass.getName() + "3");
                     player.getInventory().addItem(jobItem);
                     ItemStack basicWeapon = MMOItems.plugin.getItem("SWORD", "직업무기_3" + playerClass.getName() + "0");
@@ -79,7 +57,7 @@ public class BasicWeaponCommand implements CommandExecutor {
                 }
                 break;
             case "4":
-                if (checkisFinished(player, 90020 + jobList.get(playerClass.getName()), mmoCoreAPI.getPlayerData(player).getLevel(), 70)) {
+                if (checkisFinished(player, JobWeaponUtil.jobQuestId(playerClass.getName(), JobWeaponUtil.STAGE_4TH), mmoCoreAPI.getPlayerData(player).getLevel(), 70)) {
                     ItemStack jobItem = MMOItems.plugin.getItem("JOB_EQUIPMENT", "긍지_" + playerClass.getName() + "4");
                     player.getInventory().addItem(jobItem);
                     ItemStack basicWeapon = MMOItems.plugin.getItem("SWORD", "직업무기_4" + playerClass.getName() + "0");
@@ -92,7 +70,7 @@ public class BasicWeaponCommand implements CommandExecutor {
                 }
                 break;
             case "각성":
-                if (checkisFinished(player, 90030 + awakenedJobList.get(playerClass.getName()), mmoCoreAPI.getPlayerData(player).getLevel(), 100)) {
+                if (checkisFinished(player, JobWeaponUtil.jobQuestId(playerClass.getName(), JobWeaponUtil.STAGE_AWAKEN), mmoCoreAPI.getPlayerData(player).getLevel(), 100)) {
                     ItemStack jobItem = MMOItems.plugin.getItem("JOB_EQUIPMENT", "긍지_" + playerClass.getName() + "5");
                     player.getInventory().addItem(jobItem);
                     ItemStack basicWeapon = MMOItems.plugin.getItem("SWORD", "직업무기_5" + playerClass.getName() + "0");
@@ -122,7 +100,8 @@ public class BasicWeaponCommand implements CommandExecutor {
         return true;
     }
 
-    public static boolean checkisFinished(Player player, int questID, int level, int levelCondition) {
-        return QuestCompat.hasFinished(player, questID) && level >= levelCondition;
+    /** questID 가 null 이면(전직 퀘스트 번호가 없는 직업) 완료하지 않은 것으로 본다. */
+    public static boolean checkisFinished(Player player, Integer questID, int level, int levelCondition) {
+        return questID != null && QuestCompat.hasFinished(player, questID) && level >= levelCondition;
     }
 }

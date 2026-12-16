@@ -10,6 +10,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.desp.babelTower.event.BabelClearEvent;
 import org.desp.babelTower.event.BabelFailEvent;
+import org.swlab.etcetera.Util.CooldownUtil;
 
 
 public class BabelListener implements Listener {
@@ -18,8 +19,7 @@ public class BabelListener implements Listener {
         Player player = e.getPlayer();
         int floor = e.getFloor();
 
-        MMOPlayerData mmoPlayerData = MMOPlayerData.get(player.getUniqueId());
-        mmoPlayerData.getCooldownMap().clearAllCooldowns();
+        CooldownUtil.refreshAfterContent(player);
 
         String emptyLine = ColorManager.format("#FF3737§n                                                                              §f");
         String emptyMessage = "";
@@ -41,8 +41,7 @@ public class BabelListener implements Listener {
     public void onBabelClear(BabelFailEvent e){
         Player player = e.getPlayer();
 
-        MMOPlayerData mmoPlayerData = MMOPlayerData.get(player.getUniqueId());
-        mmoPlayerData.getCooldownMap().clearAllCooldowns();
+        CooldownUtil.refreshAfterContent(player);
 
     }
 }

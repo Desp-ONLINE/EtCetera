@@ -15,6 +15,13 @@ import java.util.concurrent.ConcurrentHashMap;
 public class WeeklyRaidLimitRepository {
 
     public static final int MAX_WEEKLY_CLEAR = 6;
+    // 주간 횟수 제한 대상 레이드의 MMODungeon ID 범위
+    public static final int WEEKLY_RAID_MIN_DUNGEON_ID = 100;
+    public static final int WEEKLY_RAID_MAX_DUNGEON_ID = 500;
+
+    public static boolean isWeeklyRaidId(int dungeonId) {
+        return dungeonId >= WEEKLY_RAID_MIN_DUNGEON_ID && dungeonId <= WEEKLY_RAID_MAX_DUNGEON_ID;
+    }
 
     public static WeeklyRaidLimitRepository instance;
     // 접속 3초 후 비동기 로드되는 조회 전용 스냅샷. 누적/초기화는 캐싱 없이 DB에 즉시 기록한다.
@@ -108,6 +115,64 @@ public class WeeklyRaidLimitRepository {
             dto.setWeekStart(currentWeekStart);
             dto.setClearCount(clearCount);
         }
+    }
+
+    // 초기화권 사용 시 DB 기준으로 횟수를 깎는다. 0 아래로는 내려가지 않는다. 감소 후 횟수를 반환한다.
+    public int decreaseClearCount(Player player, int amount) {
+        String uuid = player.getUniqueId().toString();
+        String currentWeekStart = getCurrentWeekStart();
+        Document document = weeklyRaidClearCollection.find(new Document("uuid", uuid)).first();
+
+        int clearCount = 0;
+        if (document != null && currentWeekStart.equals(document.getString("weekStart"))) {
+            clearCount = document.getInteger("clearCount", 0);
+        }
+        int newClearCount = Math.max(0, clearCount - amount);
+        writeToDatabase(uuid, player.getName(), newClearCount, currentWeekStart);
+
+        WeeklyRaidClearDTO dto = weeklyRaidClearCache.get(uuid);
+        if (dto != null) {
+            dto.setWeekStart(currentWeekStart);
+            dto.setClearCount(newClearCount);
+        }
+        return newClearCount;
+    }
+
+    // 이번 주 기록이 있는 모든 플레이어의 횟수를 delta 만큼 더하거나 뺀다. 0 ~ MAX_WEEKLY_CLEAR 범위로 맞춘다.
+    // 지난 주 기록은 어차피 0 으로 취급되므로 건드리지 않는다. 변경된 문서 수를 반환한다.
+    // DB 조회가 많으므로 비동기 스레드에서 호출해야 한다.
+    public int adjustAllClearCount(int delta) {
+        String currentWeekStart = getCurrentWeekStart();
+        int changed = 0;
+        for (Document document : weeklyRaidClearCollection.find(new Document("weekStart", currentWeekStart))) {
+            int clearCount = document.getInteger("clearCount", 0);
+            int newClearCount = Math.max(0, Math.min(MAX_WEEKLY_CLEAR, clearCount + delta));
+            if (newClearCount == clearCount) {
+                continue;
+            }
+            weeklyRaidClearCollection.updateOne(
+                    new Document("uuid", document.getString("uuid")),
+                    new Document("$set", new Document("clearCount", newClearCount)));
+            changed++;
+        }
+        reloadCachedClearCounts();
+        return changed;
+    }
+
+    // 현재 채널 메모리에 올라온 플레이어들의 스냅샷을 DB 값으로 다시 맞춘다.
+    // 다른 채널에서 일괄 조정을 한 뒤 이 채널의 메모리를 맞출 때도 사용한다.
+    public int reloadCachedClearCounts() {
+        int reloaded = 0;
+        for (WeeklyRaidClearDTO dto : weeklyRaidClearCache.values()) {
+            Document document = weeklyRaidClearCollection.find(new Document("uuid", dto.getUuid())).first();
+            if (document == null) {
+                continue;
+            }
+            dto.setWeekStart(document.getString("weekStart"));
+            dto.setClearCount(document.getInteger("clearCount", 0));
+            reloaded++;
+        }
+        return reloaded;
     }
 
     public Document findByNickname(String nickname) {

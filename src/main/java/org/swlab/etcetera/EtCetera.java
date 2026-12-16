@@ -302,6 +302,7 @@ public final class EtCetera extends JavaPlugin {
             getLogger().warning("IDEDamageSystem 플러그인이 없어 idedamage 데미지 표기를 끕니다.");
         }
         Bukkit.getPluginManager().registerEvents(new ChestExpansionListener(), this);
+        Bukkit.getPluginManager().registerEvents(new org.swlab.etcetera.Listener.RaidResetTicketListener(), this);
         Bukkit.getPluginManager().registerEvents(new ConsumableListener(), this);
         Bukkit.getPluginManager().registerEvents(new DataLoadListener(), this);
         // 튜토리얼 채널에서는 DataSync 연동을 끈다
@@ -324,6 +325,7 @@ public final class EtCetera extends JavaPlugin {
         // 첫 클리어 보상 (튜토 채널 제외). 타임 던전 길드 경험치는 MMOTimeRaid 가 직접 지급
         if (isGuildEnabled()) {
             Bukkit.getPluginManager().registerEvents(new FirstClearListener(), this);
+            Bukkit.getPluginManager().registerEvents(new org.swlab.etcetera.Listener.RaidChallengeGuiListener(), this);
         }
         Bukkit.getPluginManager().registerEvents(new AFKListener(), this);
         Bukkit.getPluginManager().registerEvents(new QuestAnnounceListener(), this);
@@ -357,6 +359,7 @@ public final class EtCetera extends JavaPlugin {
             getCommand("g").setExecutor(new GuildChatCommand());
             // FirstClearListener 가 초기화한 컬렉션을 사용하는 명령어
             getCommand("레이드챌린지").setExecutor(new RaidChallengeCommand());
+            getCommand("레챌").setExecutor(new RaidChallengeViewCommand());
             getCommand("타임던전첫클리어보상").setExecutor(new TimeDungeonFirstClearCommand());
         }
         getCommand("보스장비").setExecutor(new RaidEquipmentCommand());

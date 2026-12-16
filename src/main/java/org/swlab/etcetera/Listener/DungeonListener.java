@@ -38,6 +38,7 @@ import org.swlab.etcetera.Repositories.RaidCoinRepository;
 import org.swlab.etcetera.Repositories.StarEnergyRepository;
 import org.swlab.etcetera.Repositories.WeeklyRaidLimitRepository;
 import org.swlab.etcetera.Util.CommandUtil;
+import org.swlab.etcetera.Util.CooldownUtil;
 
 import java.time.Duration;
 import java.time.LocalDate;
@@ -60,8 +61,6 @@ public class DungeonListener implements Listener {
 
     private List<Integer> jinRegionCommandersDungeonID = new ArrayList<Integer>(Arrays.asList(13, 14, 15));
 
-    private static final int WEEKLY_LIMIT_MIN_DUNGEON_ID = 100;
-    private static final int WEEKLY_LIMIT_MAX_DUNGEON_ID = 300;
     private static final List<Integer> WEEKLY_LIMIT_EXCLUDED_DUNGEON_IDS = Arrays.asList();
 
     // 퍼스트 클리어 이벤트의 알림과 재입장 쿨타임은 노멀 난이도에만 적용한다
@@ -73,7 +72,7 @@ public class DungeonListener implements Listener {
         if (WEEKLY_LIMIT_EXCLUDED_DUNGEON_IDS.contains(dungeonID)) {
             return false;
         }
-        return dungeonID >= WEEKLY_LIMIT_MIN_DUNGEON_ID && dungeonID <= WEEKLY_LIMIT_MAX_DUNGEON_ID;
+        return WeeklyRaidLimitRepository.isWeeklyRaidId(dungeonID);
     }
 
     private HashMap<Player, LocalDateTime> firstClearCooldown = new HashMap<>();
@@ -116,8 +115,7 @@ public class DungeonListener implements Listener {
             if (player == null) {
                 continue;
             }
-            MMOPlayerData mmoPlayerData = MMOPlayerData.get(player.getUniqueId());
-            mmoPlayerData.getCooldownMap().clearAllCooldowns();
+            CooldownUtil.refreshAfterContent(player);
         }
     }
 
@@ -583,9 +581,11 @@ public class DungeonListener implements Listener {
         List<PlayerDungeon> playerDungeons = e.getPlayerDungeons();
         for (PlayerDungeon playerDungeon : playerDungeons) {
             Player player = playerDungeon.toPlayer();
+            if (player == null) {
+                continue;
+            }
             CommandUtil.runCommandAsOP(player, "spawn");
-            MMOPlayerData mmoPlayerData = MMOPlayerData.get(player.getUniqueId());
-            mmoPlayerData.getCooldownMap().clearAllCooldowns();
+            CooldownUtil.refreshAfterContent(player);
             e.setCancelledAmount(true);
         }
 
