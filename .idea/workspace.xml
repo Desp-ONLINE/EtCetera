@@ -6,12 +6,27 @@
   <component name="ChangeListManager">
     <list default="true" id="9de49959-ba55-4fdd-87fd-1e2a3cd47518" name="변경" comment="LATEST">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/libs/MMOItems-6.10.1-20250905.105255-30.jar" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/libs/MythicLib-dist-1.7.1-20250916.170846-40.jar" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/libs/MythicMobs-5.7.2 (1).jar" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Commands/TutorialCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Commands/TutorialCommand.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Commands/TutorialCompleteCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Commands/TutorialCompleteCommand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Commands/BasicWeaponCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Commands/BasicWeaponCommand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Commands/RestoreCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Commands/RestoreCommand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Commands/SellAllRewardCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Commands/SellAllRewardCommand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Commands/SpecialWeaponCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Commands/SpecialWeaponCommand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Commands/TeleportCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Commands/TeleportCommand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Commands/WeeklyRaidCountSetCommand.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Commands/WeeklyRaidCountSetCommand.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Convinience/CataclysmMirrorGui.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Convinience/CataclysmMirrorGui.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Convinience/ClassSelectGui.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Convinience/ClassSelectGui.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Convinience/StarEnergyGui.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Convinience/StarEnergyGui.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/EtCetera.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/EtCetera.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Listener/BabelListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Listener/BabelListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Listener/BasicListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Listener/BasicListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Listener/ChestExpansionListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Listener/ChestExpansionListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Listener/ClassChangeListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Listener/ClassChangeListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Listener/DungeonListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Listener/DungeonListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Listener/UpgradeListener.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Listener/UpgradeListener.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Placeholder/LevelPlaceholder.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Placeholder/LevelPlaceholder.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Repositories/WeeklyRaidLimitRepository.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Repositories/WeeklyRaidLimitRepository.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Training/objects/TrainingController.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Training/objects/TrainingController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Util/CooldownUtil.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Util/CooldownUtil.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Util/JobWeaponUtil.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/org/swlab/etcetera/Util/JobWeaponUtil.java" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/main/resources/plugin.yml" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/resources/plugin.yml" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
